@@ -1,13 +1,10 @@
 root = true
 
 [*]
-# Please don't specify an indent_size here. That has too many unintended consequences.
 charset = utf-8
 indent_style = space
 trim_trailing_whitespace = true
-
-# Consider a line break after 120 characters to help people with smaller screens
-max_line_length = 120
+max_line_length = 150
 
 # Code files
 
