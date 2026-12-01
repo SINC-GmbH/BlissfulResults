@@ -175,6 +175,37 @@ public class ResultTests
     }
 
     [Fact]
+    public void Try_lets_a_cancellation_through()
+    {
+        var action = () => Result.Try(
+            (Action)(() => throw new OperationCanceledException()),
+            _ => throw new InvalidOperationException("onException ran"));
+        var function = () => Result.Try(
+            (Func<string>)(() => throw new OperationCanceledException()),
+            _ => throw new InvalidOperationException("onException ran"));
+
+        action.Should().Throw<OperationCanceledException>();
+        function.Should().Throw<OperationCanceledException>();
+    }
+
+    [Fact]
+    public async Task Try_lets_an_asynchronous_cancellation_through()
+    {
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+
+        var operation = () => Result.Try(
+            () => Task.Delay(Timeout.Infinite, cancelled.Token),
+            _ => throw new InvalidOperationException("onException ran"));
+        var function = () => Result.Try(
+            () => Task.FromCanceled<string>(cancelled.Token),
+            _ => throw new InvalidOperationException("onException ran"));
+
+        await operation.Should().ThrowAsync<OperationCanceledException>();
+        await function.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
     public void Merge_succeeds_when_every_result_succeeds()
         => Result
             .Merge(Result.Ok(), Result.Ok()).IsSuccess

@@ -134,6 +134,9 @@ Result<string> fromFailure = failure;    // implicit
 Result plain = typedResult.DropValue();   // keeps only the track
 ```
 
+`Result.Try` turns a thrown exception into the failure `onException` maps it to. An
+`OperationCanceledException` is rethrown instead, since cancellation means stop, not failure.
+
 A failed result has no value to look at, and there is no `ValueOrDefault`. To leave the rails,
 `Match` the result: exactly one branch runs, and only the success branch gets the value.
 
