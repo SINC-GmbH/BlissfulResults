@@ -6,13 +6,15 @@ namespace BlissfulResults.Tests.Laws;
 
 /// <summary>
 ///     The two laws that hold across every combinator in the library, asserted in one place instead
-///     of once per overload: a failed input short-circuits, and failures never vanish.
+///     of once per overload:
+///     - a failed input short-circuits
+///     - and failures never vanish.
 /// </summary>
 /// <remarks>
 ///     Every delegate handed to a combinator here throws when invoked. A passing test therefore
 ///     proves two things at once: the failure was forwarded, and nothing ran on the way.
 /// </remarks>
-public class FailureTrackLawTests
+public sealed class FailureTrackLawTests
 {
     private static readonly InvalidOperationException Ran = new("the operation ran on a failed input");
 
@@ -158,8 +160,6 @@ public class FailureTrackLawTests
     [Fact]
     public void A_successful_result_can_never_carry_a_failure()
     {
-        // There is no API that produces one: Ok takes no failures, Fail demands at least one,
-        // and those two tracks are the only states a result has.
         Result
             .Ok().Failures
             .Should().BeEmpty();

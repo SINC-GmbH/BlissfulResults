@@ -212,8 +212,8 @@ GetAccount(id)
     .Do(pair => _log.Info($"{pair.Produced} on {pair.PassedThrough.Id}"));
 ```
 
-**`Produce`** — turn a non-generic `Result` into a `Result<T>` by attaching a value (constant,
-factory, or task).
+**`Produce`** — turn a non-generic `Result` into a `Result<T>` by attaching a value from a
+factory, sync or async. The factory only runs on success.
 
 ### Branching & combining
 
