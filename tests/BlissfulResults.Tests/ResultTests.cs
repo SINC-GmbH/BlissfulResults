@@ -1,0 +1,253 @@
+using BlissfulResults.CanThrow;
+using BlissfulResults.Extensions;
+
+using AwesomeAssertions;
+
+namespace BlissfulResults.Tests;
+
+public class ResultTests
+{
+    [Fact]
+    public void A_successful_result_carries_no_failures()
+    {
+        var result = Result.Ok();
+
+        result.IsSuccess.Should().BeTrue();
+        result.IsFailure.Should().BeFalse();
+        result.Failures.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_failed_result_carries_its_failure()
+    {
+        var failure = TestFailures.SomethingBroke();
+
+        var result = Result.Fail(failure);
+
+        result.IsSuccess.Should().BeFalse();
+        result.IsFailure.Should().BeTrue();
+        result.Failures.Should().Equal(failure);
+    }
+
+    [Fact]
+    public void A_failed_result_cannot_be_built_without_a_failure()
+    {
+        var failing = () => Result.Fail([]);
+
+        failing
+            .Should().Throw<ArgumentException>()
+            .WithMessage("A failed result must carry at least one failure.*");
+    }
+
+    [Fact]
+    public void A_generic_failed_result_cannot_be_built_without_a_failure()
+    {
+        var failing = () => Result.Fail<string>([]);
+
+        failing.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void A_successful_generic_result_carries_its_value()
+    {
+        var result = Result.Ok("value");
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be("value");
+    }
+
+    [Fact]
+    public void The_value_of_a_failed_result_is_not_there_to_peek_at()
+    {
+        var result = Result.Fail<string>(TestFailures.SomethingBroke());
+
+        var peeking = () => result.Value;
+
+        peeking
+            .Should().Throw<InvalidOperationException>()
+            .WithMessage("*has no value*something broke*");
+    }
+
+    [Fact]
+    public void A_value_converts_to_a_successful_result()
+    {
+        Result<string> result = "value";
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be("value");
+    }
+
+    [Fact]
+    public void A_failure_converts_to_a_failed_result()
+    {
+        Result<string> generic = TestFailures.SomethingBroke();
+        Result nonGeneric = TestFailures.SomethingBroke();
+
+        generic.IsFailure.Should().BeTrue();
+        nonGeneric.IsFailure.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Dropping_the_value_keeps_the_track()
+    {
+        Result
+            .Ok("value")
+            .DropValue().IsSuccess
+            .Should().BeTrue();
+        Result
+            .Fail<string>(TestFailures.SomethingBroke())
+            .DropValue().IsFailure
+            .Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_failed_result_re_shapes_to_another_value_type()
+    {
+        var reshaped = Result
+            .Fail<string>(TestFailures.SomethingBroke())
+            .Reshape<string, int>();
+
+        reshaped.IsFailure.Should().BeTrue();
+        reshaped.Failures.Should().Equal(TestFailures.SomethingBroke());
+    }
+
+    [Fact]
+    public void A_successful_result_refuses_to_re_shape()
+    {
+        var reshapingGeneric = () => Result
+            .Ok("value")
+            .Reshape<string, int>();
+        var reshapingNonGeneric = () => Result
+            .Ok()
+            .Reshape<int>();
+
+        reshapingGeneric
+            .Should().Throw<InvalidOperationException>()
+            .WithMessage("*Use Map*");
+        reshapingNonGeneric
+            .Should().Throw<InvalidOperationException>()
+            .WithMessage("*Use Produce*");
+    }
+
+    [Fact]
+    public void Try_turns_a_thrown_exception_into_a_failure()
+    {
+        var exception = new InvalidOperationException("boom");
+
+        var result = Result.Try(
+            (Action)(() => throw exception),
+            thrown => FailureBuilder
+                .ForException(new ErrorCode("ERR-500"), thrown)
+                .BuildFailure());
+
+        result.IsFailure.Should().BeTrue();
+        result.Failures
+            .Single().Exception
+            .Should().BeSameAs(exception);
+        result.Failures
+            .Single().ErrorCode
+            .Should().Be(new ErrorCode("ERR-500"));
+    }
+
+    [Fact]
+    public void Try_forwards_the_value_when_nothing_throws()
+    {
+        var result = Result.Try(() => "value", _ => TestFailures.SomethingBroke());
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be("value");
+    }
+
+    [Fact]
+    public async Task Try_works_asynchronously_too()
+    {
+        var failed = await Result.Try(
+            () => Task.FromException(new InvalidOperationException("boom")),
+            _ => TestFailures.SomethingBroke());
+        var succeeded = await Result.Try(() => Task.FromResult("value"), _ => TestFailures.SomethingBroke());
+        var failedGeneric = await Result.Try(
+            () => Task.FromException<string>(new InvalidOperationException("boom")),
+            _ => TestFailures.SomethingBroke());
+
+        failed.IsFailure.Should().BeTrue();
+        succeeded.Value.Should().Be("value");
+        failedGeneric.IsFailure.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Merge_succeeds_when_every_result_succeeds()
+        => Result
+            .Merge(Result.Ok(), Result.Ok()).IsSuccess
+            .Should().BeTrue();
+
+    [Fact]
+    public void Merge_collects_every_failure()
+    {
+        var merged = Result.Merge(
+            Result.Ok(),
+            Result.Fail(TestFailures.SomethingBroke()),
+            Result.Fail(TestFailures.SomethingElseBroke()));
+
+        merged.IsFailure.Should().BeTrue();
+        merged.Failures.Should().Equal(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke());
+    }
+
+    [Fact]
+    public void Merge_of_generic_results_collects_the_values()
+    {
+        var merged = Result.Merge([Result.Ok("a"), Result.Ok("b")]);
+
+        merged.IsSuccess.Should().BeTrue();
+        merged.Value.Should().Equal("a", "b");
+    }
+
+    [Fact]
+    public void Merge_of_generic_results_collects_the_failures()
+    {
+        var merged = Result.Merge([Result.Ok("a"), Result.Fail<string>(TestFailures.SomethingBroke())]);
+
+        merged.IsFailure.Should().BeTrue();
+        merged.Failures.Should().Equal(TestFailures.SomethingBroke());
+    }
+
+    [Fact]
+    public void Merge_of_generic_results_takes_them_as_separate_arguments()
+    {
+        var merged = Result.Merge(Result.Ok("a"), Result.Ok("b"));
+
+        merged.IsSuccess.Should().BeTrue();
+        merged.Value.Should().Equal("a", "b");
+    }
+
+    [Fact]
+    public void A_success_renders_as_success()
+        => Result
+            .Ok()
+            .ToString()
+            .Should().Be("Success");
+
+    [Fact]
+    public void A_failure_renders_each_of_its_failures()
+        => Result
+            .Fail([
+                FailureBuilder
+                    .For(new ErrorCode("ERR-1"), "First broke", "first detail")
+                    .WithOrigin(FailureOrigin.Unknown)
+                    .BuildFailure(),
+                FailureBuilder
+                    .For(new ErrorCode("ERR-2"), "Second broke")
+                    .WithOrigin(FailureOrigin.Unknown)
+                    .WithSeverity(FailureSeverity.Critical)
+                    .BuildFailure(),
+            ])
+            .ToString()
+            .Should().Be(
+                """
+                Failure:
+                ERR-1: First broke
+                  Detail: first detail
+                  Severity: Normal
+                ERR-2: Second broke
+                  Severity: Critical
+                """.ReplaceLineEndings());
+}

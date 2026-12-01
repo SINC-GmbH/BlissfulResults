@@ -1,0 +1,186 @@
+using System.Text;
+
+namespace BlissfulResults;
+
+/// <summary>
+///     Everything that can go wrong, in one strongly typed shape.
+/// </summary>
+/// <remarks>
+///     <para>
+///         A failure has a fixed set of known properties — the ones every consumer of this codebase
+///         has turned out to need — and no open metadata dictionary. Whatever is genuinely specific
+///         to one domain goes into a typed slot instead; see
+///         <see cref="IFailureProperty{TSelf,TValue}" />.
+///     </para>
+///     <para>
+///         Build one with <see cref="FailureBuilder" />. Instances are immutable and compare by value.
+///     </para>
+/// </remarks>
+public sealed class Failure : IEquatable<Failure>
+{
+    private readonly IReadOnlyDictionary<Type, FailurePropertySlot> _properties;
+
+    internal Failure(
+        ErrorCode errorCode,
+        string title,
+        string detail,
+        FailureSeverity severity,
+        string? traceId,
+        Exception? exception,
+        FailureOrigin origin,
+        IReadOnlyDictionary<Type, FailurePropertySlot>? properties)
+    {
+        ErrorCode = errorCode;
+        Title = title;
+        Detail = detail;
+        Severity = severity;
+        TraceId = traceId;
+        Exception = exception;
+        Origin = origin;
+        _properties = properties ?? new Dictionary<Type, FailurePropertySlot>();
+    }
+
+    /// <summary>
+    ///     The code identifying what went wrong. The one thing every failure must state.
+    /// </summary>
+    public ErrorCode ErrorCode { get; }
+
+    /// <summary>
+    ///     A short, human-readable summary — what a caller is shown.
+    /// </summary>
+    public string Title { get; }
+
+    /// <summary>
+    ///     The explanation behind the <see cref="Title" />.
+    /// </summary>
+    public string Detail { get; }
+
+    /// <summary>
+    ///     How badly this failure is meant to be taken. Defaults to <see cref="FailureSeverity.Normal" />.
+    /// </summary>
+    public FailureSeverity Severity { get; }
+
+    /// <summary>
+    ///     The id of the activity that was running when the failure was created, if any.
+    /// </summary>
+    public string? TraceId { get; }
+
+    /// <summary>
+    ///     The exception this failure was created from, if it came from one.
+    /// </summary>
+    /// <remarks>
+    ///     A failure carrying an exception is still an ordinary failure — it does not throw and is
+    ///     not a distinct type. Compare by reference, as exceptions do.
+    /// </remarks>
+    public Exception? Exception { get; }
+
+    /// <summary>
+    ///     Where in the source this failure was created.
+    /// </summary>
+    public FailureOrigin Origin { get; }
+
+    /// <summary>
+    ///     Reads a typed slot.
+    /// </summary>
+    /// <typeparam name="TProperty">The property type identifying the slot.</typeparam>
+    /// <typeparam name="TValue">The type of the value in the slot.</typeparam>
+    /// <returns>The value, or <c>default</c> when this failure does not carry the slot.</returns>
+    public TValue? GetProperty<TProperty, TValue>()
+        where TProperty : IFailureProperty<TProperty, TValue>
+        => _properties.TryGetValue(typeof(TProperty), out var slot)
+            ? ((TProperty)slot.Property).Value
+            : default;
+
+    /// <summary>
+    ///     Whether this failure carries the given typed slot.
+    /// </summary>
+    /// <typeparam name="TProperty">The property type identifying the slot.</typeparam>
+    /// <typeparam name="TValue">The type of the value in the slot.</typeparam>
+    /// <returns><c>true</c> when the slot is present.</returns>
+    public bool HasProperty<TProperty, TValue>()
+        where TProperty : IFailureProperty<TProperty, TValue>
+        => _properties.ContainsKey(typeof(TProperty));
+
+    internal IEnumerable<TValue> EnumerateProperty<TProperty, TValue>()
+        where TProperty : IFailureProperty<TProperty, TValue>
+        => _properties.TryGetValue(typeof(TProperty), out var slot)
+            ? [((TProperty)slot.Property).Value]
+            : [];
+
+    /// <summary>
+    ///     Whether this failure says the same thing as another one.
+    /// </summary>
+    /// <param name="other">The failure to compare with.</param>
+    /// <returns><c>true</c> when they are equal.</returns>
+    /// <remarks>
+    ///     <see cref="Origin" /> is deliberately left out: it records where a failure was created,
+    ///     not what went wrong. Two failures stating the same thing from two different lines are
+    ///     equal — which is what makes it possible to assert against an expected failure at all.
+    ///     <see cref="Exception" /> is compared by reference, as exceptions are.
+    /// </remarks>
+    public bool Equals(Failure? other)
+        => other is not null
+            && ErrorCode == other.ErrorCode
+            && Title == other.Title
+            && Detail == other.Detail
+            && Severity == other.Severity
+            && TraceId == other.TraceId
+            && ReferenceEquals(Exception, other.Exception)
+            && PropertiesEqual(_properties, other._properties);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+        => obj is Failure other && Equals(other);
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+        => HashCode.Combine(ErrorCode, Title, Detail, Severity, TraceId);
+
+    /// <summary>
+    ///     A multi-line, diagnostic rendering of this failure and everything it carries.
+    /// </summary>
+    /// <returns>The rendering.</returns>
+    public override string ToString()
+    {
+        var builder = new StringBuilder();
+        builder
+            .Append(ErrorCode)
+            .Append(": ")
+            .AppendLine(Title);
+        AppendLineIfPresent(builder, "Detail", Detail);
+        builder
+            .Append("  Severity: ")
+            .AppendLine(Severity.ToString());
+        AppendLineIfPresent(builder, "TraceId", TraceId);
+        AppendLineIfPresent(builder, "Origin", Origin.ToString());
+        AppendLineIfPresent(builder, "Exception", Exception?.ToString());
+
+        foreach (var slot in _properties.Values)
+        {
+            AppendLineIfPresent(builder, slot.Label, slot.Rendered);
+        }
+
+        return builder
+            .ToString()
+            .TrimEnd();
+    }
+
+    private static void AppendLineIfPresent(StringBuilder builder, string label, string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            builder
+                .Append("  ")
+                .Append(label)
+                .Append(": ")
+                .AppendLine(value);
+        }
+    }
+
+    private static bool PropertiesEqual(
+        IReadOnlyDictionary<Type, FailurePropertySlot> left,
+        IReadOnlyDictionary<Type, FailurePropertySlot> right)
+        => left.Count == right.Count
+            && left.All(entry =>
+                right.TryGetValue(entry.Key, out var slot) && entry.Value.Equals(slot));
+}

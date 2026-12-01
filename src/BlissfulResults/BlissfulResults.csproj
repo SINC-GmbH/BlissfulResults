@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <IsPackable>true</IsPackable>
+        <PackageId>BlissfulResults</PackageId>
+        <Description>Fluent railway-oriented error handling that focuses on the happy path.
+            Result types for .NET with a strongly typed, opinionated failure: known properties
+            instead of an untyped metadata dictionary, plus a typed extension point.</Description>
+        <PackageTags>result;railway-oriented;fluent;functional;error-handling</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="../../README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>

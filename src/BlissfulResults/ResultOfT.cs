@@ -1,0 +1,63 @@
+namespace BlissfulResults;
+
+/// <summary>
+///     The outcome of an operation that returns a value: the value, or one or more
+///     <see cref="Failure" />s — never both, and never neither.
+/// </summary>
+/// <typeparam name="T">The type of the value.</typeparam>
+/// <remarks>
+///     There is no way to peek at the value of a failed result. Either the result succeeded and the
+///     value is there, or it failed and there is nothing to look at. Reading the value directly, which
+///     throws on the failure track, is opt-in through <c>BlissfulResults.CanThrow</c>.
+/// </remarks>
+public sealed class Result<T> : ResultBase
+{
+    private readonly T _value;
+
+    private Result(T value, Failure[] failures)
+        : base(failures)
+        => _value = value;
+
+    internal T Value
+        => IsSuccess
+            ? _value
+            : throw new InvalidOperationException(
+                $"A failed Result<{typeof(T).Name}> has no value. Failures:{Environment.NewLine}" +
+                string.Join(Environment.NewLine, Failures.Select(failure => failure.ToString())));
+
+    /// <summary>
+    ///     Drops the value, keeping only success or failure.
+    /// </summary>
+    /// <returns>The non-generic result.</returns>
+    public Result DropValue()
+        => IsSuccess
+            ? Result.Ok()
+            : Result.Fail(FailuresArray);
+
+    internal Result<TNew> Reshape<TNew>()
+        => IsFailure
+            ? Result<TNew>.Fail(FailuresArray)
+            : throw new InvalidOperationException(
+                $"A successful Result<{typeof(T).Name}> cannot be re-shaped to " +
+                $"Result<{typeof(TNew).Name}>. Use Map to convert the value.");
+
+    /// <summary>
+    ///     Turns a value into a successful result.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    public static implicit operator Result<T>(T value)
+        => Ok(value);
+
+    /// <summary>
+    ///     Turns a failure into a failed result.
+    /// </summary>
+    /// <param name="failure">The failure.</param>
+    public static implicit operator Result<T>(Failure failure)
+        => Fail([failure]);
+
+    internal static Result<T> Ok(T value)
+        => new(value, []);
+
+    internal static Result<T> Fail(Failure[] failures)
+        => new(default!, failures);
+}

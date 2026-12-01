@@ -1,0 +1,142 @@
+namespace BlissfulResults;
+
+/// <summary>
+///     The outcome of an operation that has no value to return: success, or one or more
+///     <see cref="Failure" />s.
+/// </summary>
+public sealed class Result : ResultBase
+{
+    private static readonly Result Success = new([]);
+
+    private Result(Failure[] failures)
+        : base(failures) { }
+
+    /// <summary>
+    ///     A successful result.
+    /// </summary>
+    /// <returns>The result.</returns>
+    public static Result Ok()
+        => Success;
+
+    /// <summary>
+    ///     A successful result carrying a value.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="value">The value.</param>
+    /// <returns>The result.</returns>
+    public static Result<T> Ok<T>(T value)
+        => Result<T>.Ok(value);
+
+    /// <summary>
+    ///     A failed result.
+    /// </summary>
+    /// <param name="failure">The failure.</param>
+    /// <returns>The result.</returns>
+    public static Result Fail(Failure failure)
+        => new([failure]);
+
+    /// <summary>
+    ///     A failed result carrying several failures.
+    /// </summary>
+    /// <param name="failures">The failures. Must not be empty.</param>
+    /// <returns>The result.</returns>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty.</exception>
+    public static Result Fail(IEnumerable<Failure> failures)
+        => new(Materialize(failures));
+
+    /// <summary>
+    ///     A failed result of the given value type.
+    /// </summary>
+    /// <typeparam name="T">The value type the result would have carried.</typeparam>
+    /// <param name="failure">The failure.</param>
+    /// <returns>The result.</returns>
+    public static Result<T> Fail<T>(Failure failure)
+        => Result<T>.Fail([failure]);
+
+    /// <summary>
+    ///     A failed result of the given value type, carrying several failures.
+    /// </summary>
+    /// <typeparam name="T">The value type the result would have carried.</typeparam>
+    /// <param name="failures">The failures. Must not be empty.</param>
+    /// <returns>The result.</returns>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty.</exception>
+    public static Result<T> Fail<T>(IEnumerable<Failure> failures)
+        => Result<T>.Fail(Materialize(failures));
+
+    /// <summary>
+    ///     Combines several results: successful when all of them are, and carrying every failure
+    ///     otherwise.
+    /// </summary>
+    /// <param name="results">The results to combine.</param>
+    /// <returns>The combined result.</returns>
+    public static Result Merge(params Result[] results)
+        => Merge(results.AsEnumerable());
+
+    /// <summary>
+    ///     Combines several results: successful when all of them are, and carrying every failure
+    ///     otherwise.
+    /// </summary>
+    /// <param name="results">The results to combine.</param>
+    /// <returns>The combined result.</returns>
+    public static Result Merge(IEnumerable<Result> results)
+    {
+        var failures = results
+            .SelectMany(result => result.FailuresArray)
+            .ToArray();
+        return failures.Length == 0
+            ? Ok()
+            : new Result(failures);
+    }
+
+    /// <summary>
+    ///     Combines several results into one carrying all their values, or every failure.
+    /// </summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
+    /// <param name="results">The results to combine.</param>
+    /// <returns>The combined result.</returns>
+    public static Result<IReadOnlyList<T>> Merge<T>(params Result<T>[] results)
+        => Merge(results.AsEnumerable());
+
+    /// <summary>
+    ///     Combines several results into one carrying all their values, or every failure.
+    /// </summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
+    /// <param name="results">The results to combine.</param>
+    /// <returns>The combined result.</returns>
+    public static Result<IReadOnlyList<T>> Merge<T>(IEnumerable<Result<T>> results)
+    {
+        var materialized = results.ToArray();
+        var failures = materialized
+            .SelectMany(result => result.FailuresArray)
+            .ToArray();
+
+        return failures.Length == 0
+            ? Ok<IReadOnlyList<T>>(
+                materialized
+                    .Select(result => result.Value)
+                    .ToArray())
+            : Result<IReadOnlyList<T>>.Fail(failures);
+    }
+
+    internal Result<T> Reshape<T>()
+        => IsFailure
+            ? Result<T>.Fail(FailuresArray)
+            : throw new InvalidOperationException(
+                $"A successful Result cannot be re-shaped to Result<{typeof(T).Name}>. " +
+                "Use Produce to supply a value.");
+
+    /// <summary>
+    ///     Turns a failure into a failed result.
+    /// </summary>
+    /// <param name="failure">The failure.</param>
+    public static implicit operator Result(Failure failure)
+        => Fail(failure);
+
+    internal static Failure[] Materialize(IEnumerable<Failure> failures)
+    {
+        var materialized = failures.ToArray();
+        return materialized.Length > 0
+            ? materialized
+            : throw new ArgumentException("A failed result must carry at least one failure.", nameof(failures));
+    }
+}
