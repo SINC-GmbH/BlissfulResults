@@ -39,7 +39,10 @@ public readonly record struct FailureOrigin(string AssemblyName, string FilePath
 
     /// <inheritdoc />
     public override string ToString()
-        => LineNumber == 0 && FilePath.Length == 0
-            ? AssemblyName
-            : $"{AssemblyName} ({FilePath}:{LineNumber})";
+        => (LineNumber == 0 && FilePath.Length == 0, AssemblyName.Length == 0) switch
+        {
+            (true, _) => AssemblyName,
+            (false, true) => $"{FilePath}:{LineNumber}",
+            (false, false) => $"{AssemblyName} ({FilePath}:{LineNumber})"
+        };
 }

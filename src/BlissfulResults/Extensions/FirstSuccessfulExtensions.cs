@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace BlissfulResults.Extensions;
 
 /// <summary>
@@ -27,53 +29,71 @@ public static class FirstSuccessfulExtensions
         /// <summary>
         ///     Evaluates the links in order and returns the first success, or every failure collected.
         /// </summary>
+        /// <param name="filePath">Filled in by the compiler; the origin of the failure when there are no links.</param>
+        /// <param name="lineNumber">Filled in by the compiler; the origin of the failure when there are no links.</param>
         /// <returns>The first successful result, or the collected failures.</returns>
-        public Result<T> FirstSuccessful()
+        public Result<T> FirstSuccessful(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0)
             => Evaluate(
                 links,
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail<T>);
+                Result.Fail<T>,
+                CallSite(filePath, lineNumber));
     }
 
     extension(IEnumerable<Link> links)
     {
-        /// <inheritdoc cref="FirstSuccessful{T}(IEnumerable{Link{T}})" />
-        public Result FirstSuccessful()
+        /// <inheritdoc cref="FirstSuccessful{T}(IEnumerable{Link{T}},string,int)" />
+        public Result FirstSuccessful(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0)
             => Evaluate(
                 links,
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail);
+                Result.Fail,
+                CallSite(filePath, lineNumber));
     }
 
     extension<T>(IEnumerable<LinkAsync<T>> links)
     {
-        /// <inheritdoc cref="FirstSuccessful{T}(IEnumerable{Link{T}})" />
-        public Task<Result<T>> FirstSuccessful()
+        /// <inheritdoc cref="FirstSuccessful{T}(IEnumerable{Link{T}},string,int)" />
+        public Task<Result<T>> FirstSuccessful(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0)
             => EvaluateAsync(
                 links,
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail<T>);
+                Result.Fail<T>,
+                CallSite(filePath, lineNumber));
     }
 
     extension(IEnumerable<LinkAsync> links)
     {
-        /// <inheritdoc cref="FirstSuccessful{T}(IEnumerable{Link{T}})" />
-        public Task<Result> FirstSuccessful()
+        /// <inheritdoc cref="FirstSuccessful{T}(IEnumerable{Link{T}},string,int)" />
+        public Task<Result> FirstSuccessful(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0)
             => EvaluateAsync(
                 links,
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail);
+                Result.Fail,
+                CallSite(filePath, lineNumber));
     }
+
+    private static FailureOrigin CallSite(string filePath, int lineNumber)
+        => new(string.Empty, filePath, lineNumber);
 
     private static TResult Evaluate<TLink, TResult>(
         IEnumerable<TLink> links,
         Func<TLink, TResult> attempt,
         Func<TLink, Func<TResult, bool>?> continuationCondition,
-        Func<IEnumerable<Failure>, TResult> fail)
+        Func<IEnumerable<Failure>, TResult> fail,
+        FailureOrigin callSite)
         where TResult : ResultBase
     {
         var collected = new List<Failure>();
@@ -94,14 +114,18 @@ public static class FirstSuccessfulExtensions
             }
         }
 
-        return fail(collected.Count > 0 ? collected : [ResultFailures.NoLinksProvided()]);
+        return fail(
+            collected.Count > 0
+                ? collected
+                : [ResultFailures.NoLinksProvided(callSite)]);
     }
 
     private static async Task<TResult> EvaluateAsync<TLink, TResult>(
         IEnumerable<TLink> links,
         Func<TLink, Task<TResult>> attempt,
         Func<TLink, Func<TResult, bool>?> continuationCondition,
-        Func<IEnumerable<Failure>, TResult> fail)
+        Func<IEnumerable<Failure>, TResult> fail,
+        FailureOrigin callSite)
         where TResult : ResultBase
     {
         var collected = new List<Failure>();
@@ -122,6 +146,9 @@ public static class FirstSuccessfulExtensions
             }
         }
 
-        return fail(collected.Count > 0 ? collected : [ResultFailures.NoLinksProvided()]);
+        return fail(
+            collected.Count > 0
+                ? collected
+                : [ResultFailures.NoLinksProvided(callSite)]);
     }
 }

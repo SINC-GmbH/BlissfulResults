@@ -17,6 +17,12 @@ public class FailureOriginTests
             .Should().Be("Asm (/src/File.cs:42)");
 
     [Fact]
+    public void Renders_file_and_line_alone_without_an_assembly()
+        => new FailureOrigin(string.Empty, "/src/File.cs", 42)
+            .ToString()
+            .Should().Be("/src/File.cs:42");
+
+    [Fact]
     public void Capture_without_an_assembly_yields_an_empty_name()
         => FailureOrigin
             .Capture(null).AssemblyName

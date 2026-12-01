@@ -101,6 +101,29 @@ public class FirstSuccessfulExtensionTests
     }
 
     [Fact]
+    public void The_no_links_failure_originates_at_the_consumers_call()
+    {
+        var origin = Array
+            .Empty<Link>()
+            .FirstSuccessful()
+            .Failures[0]
+            .Origin;
+
+        origin.FilePath.Should().EndWith(nameof(FirstSuccessfulExtensionTests) + ".cs");
+        origin.LineNumber.Should().BeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task The_async_no_links_failure_originates_at_the_consumers_call()
+    {
+        var result = await Array
+            .Empty<LinkAsync<string>>()
+            .FirstSuccessful();
+
+        result.Failures[0].Origin.FilePath.Should().EndWith(nameof(FirstSuccessfulExtensionTests) + ".cs");
+    }
+
+    [Fact]
     public void Works_on_non_generic_links()
     {
         var succeeding = new[]
