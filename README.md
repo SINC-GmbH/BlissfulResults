@@ -303,3 +303,7 @@ Needs judgement:
 - **Open metadata from another system** (say, an upstream RPC error) becomes one typed slot holding
   a dictionary, declared at the boundary that reads it — labelled as foreign data rather than
   becoming the shape of every failure.
+
+## License
+
+[MIT](LICENSE) © SINC GmbH

@@ -11,8 +11,10 @@
          everything needed to `dotnet pack` locally and nothing that presumes a host.
          The version comes from version.json via Nerdbank.GitVersioning. -->
     <PropertyGroup>
-        <Authors>sinc GmbH</Authors>
-        <Company>sinc GmbH</Company>
+        <Authors>SINC GmbH</Authors>
+        <Company>SINC GmbH</Company>
+        <Copyright>Copyright (c) 2026 SINC GmbH</Copyright>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <Product>BlissfulResults</Product>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <RepositoryType>git</RepositoryType>
