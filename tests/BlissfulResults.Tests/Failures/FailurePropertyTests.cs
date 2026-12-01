@@ -178,17 +178,14 @@ public class FailurePropertyTests
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .BuildFailure();
         var same = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .BuildFailure();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("b"))
             .BuildFailure();
 
@@ -278,12 +275,10 @@ public class FailurePropertyTests
     {
         var with = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .BuildFailure();
         var without = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .BuildFailure();
 
         with.Should().NotBe(without);
@@ -295,12 +290,10 @@ public class FailurePropertyTests
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .BuildFailure();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
             .BuildFailure();
 
@@ -312,13 +305,11 @@ public class FailurePropertyTests
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
             .BuildFailure();
         var same = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .BuildFailure();
@@ -334,17 +325,14 @@ public class FailurePropertyTests
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
             .BuildFailure();
         var same = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
             .BuildFailure();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(2))
             .BuildFailure();
 

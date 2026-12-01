@@ -41,11 +41,9 @@ public class FailureTests
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title", "Detail")
-            .WithTraceId(null)
             .BuildFailure();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title", "Detail")
-            .WithTraceId(null)
             .BuildFailure();
 
         one.Should().Be(other);
@@ -55,15 +53,28 @@ public class FailureTests
     }
 
     [Fact]
+    public void Ignores_the_trace_id()
+    {
+        var expected = FailureBuilder.BuildFailure(new ErrorCode("ERR-1"), "Title");
+        var duringARequest = FailureBuilder
+            .For(new ErrorCode("ERR-1"), "Title")
+            .WithTraceId("trace-1")
+            .BuildFailure();
+
+        duringARequest.Should().Be(expected);
+        duringARequest
+            .GetHashCode()
+            .Should().Be(expected.GetHashCode());
+    }
+
+    [Fact]
     public void Differs_when_a_known_property_differs()
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .BuildFailure();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .WithTraceId(null)
             .WithSeverity(FailureSeverity.High)
             .BuildFailure();
 

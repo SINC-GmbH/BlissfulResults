@@ -76,7 +76,7 @@ public class ResultAccessorTests
     public void Get_detail_reports_the_single_detail()
         => Result
             .Fail(TestFailures.SomethingBroke("the detail"))
-            .GetDetail()
+            .GetDetails()
             .Should().Be("the detail");
 
     [Fact]
@@ -84,7 +84,7 @@ public class ResultAccessorTests
     {
         var detail = Result
             .Fail([TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second")])
-            .GetDetail();
+            .GetDetails();
 
         detail.Should().Contain("There were multiple failures");
         detail.Should().Contain("- first");
@@ -95,7 +95,7 @@ public class ResultAccessorTests
     public void Get_detail_of_a_success_is_empty()
         => Result
             .Ok()
-            .GetDetail()
+            .GetDetails()
             .Should().BeEmpty();
 
     [Fact]

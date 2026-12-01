@@ -76,8 +76,8 @@ public sealed class Failure
 a code cannot be swapped with a title: declare each one once, as a static field, and pass that.
 
 `Failure` is immutable and compares by value, so a test can assert against an expected failure.
-`Origin` is deliberately left out of equality: it records _where_ a failure was made, not _what_
-went wrong.
+`Origin` and `TraceId` are deliberately left out of equality: they record _where_ and _during
+which request_ a failure was made, not _what_ went wrong.
 
 ### Reading across a result's failures
 
@@ -85,7 +85,7 @@ A result may carry several failures, so the aggregating reads live on the result
 
 ```csharp
 result.GetErrorCode();          // the single code, ErrorCode.Multiple, or ErrorCode.None
-result.GetDetail();             // the single detail, or a bulleted list
+result.GetDetails();            // the single detail, or a bulleted list
 result.GetSeverity();           // the worst severity present
 result.GetException();          // the single exception, or an AggregateException
 result.HasErrorCode(OrderNotFound);

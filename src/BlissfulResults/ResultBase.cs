@@ -83,7 +83,7 @@ public abstract class ResultBase
     ///     The single detail when there is one, a bulleted list when there are several, and an empty
     ///     string on the success track.
     /// </returns>
-    public string GetDetail()
+    public string GetDetails()
     {
         var details = _failures
             .Select(failure => failure.Detail)

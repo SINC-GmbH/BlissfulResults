@@ -113,9 +113,10 @@ public sealed class Failure : IEquatable<Failure>
     /// <param name="other">The failure to compare with.</param>
     /// <returns><c>true</c> when they are equal.</returns>
     /// <remarks>
-    ///     <see cref="Origin" /> is deliberately left out: it records where a failure was created,
-    ///     not what went wrong. Two failures stating the same thing from two different lines are
-    ///     equal — which is what makes it possible to assert against an expected failure at all.
+    ///     <see cref="Origin" /> and <see cref="TraceId" /> are deliberately left out: they record
+    ///     where and during which activity a failure was created, not what went wrong. Two failures
+    ///     stating the same thing from two different lines or requests are equal — which is what
+    ///     makes it possible to assert against an expected failure at all.
     ///     <see cref="Exception" /> is compared by reference, as exceptions are.
     /// </remarks>
     public bool Equals(Failure? other)
@@ -124,7 +125,6 @@ public sealed class Failure : IEquatable<Failure>
             && Title == other.Title
             && Detail == other.Detail
             && Severity == other.Severity
-            && TraceId == other.TraceId
             && ReferenceEquals(Exception, other.Exception)
             && PropertiesEqual(_properties, other._properties);
 
@@ -134,7 +134,7 @@ public sealed class Failure : IEquatable<Failure>
 
     /// <inheritdoc />
     public override int GetHashCode()
-        => HashCode.Combine(ErrorCode, Title, Detail, Severity, TraceId);
+        => HashCode.Combine(ErrorCode, Title, Detail, Severity);
 
     /// <summary>
     ///     A multi-line, diagnostic rendering of this failure and everything it carries.
