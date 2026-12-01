@@ -19,6 +19,22 @@ public class AggregatorTests
             .Should().Be("one");
 
     [Fact]
+    public void Single_or_default_returns_the_value_several_failures_agree_on()
+        => Aggregators
+            .SingleOrDefault<string>("nope")(["one", "one"])
+            .Should().Be("one");
+
+    [Fact]
+    public void Single_or_default_throws_when_failures_disagree()
+    {
+        var aggregate = () => Aggregators.SingleOrDefault<string>("ambiguous")(["one", "two"]);
+
+        aggregate
+            .Should().Throw<InvalidOperationException>()
+            .WithMessage("ambiguous");
+    }
+
+    [Fact]
     public void Max_or_default_returns_the_default_when_there_is_nothing()
         => Aggregators
             .MaxOrDefault<int>()([])

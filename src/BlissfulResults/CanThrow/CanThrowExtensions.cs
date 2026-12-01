@@ -65,13 +65,20 @@ public static class CanThrowExtensions
         ///     Takes the single value, or nothing when there is none — and throws when several
         ///     failures disagree.
         /// </summary>
+        /// <remarks>
+        ///     Failures carrying equal values agree. Equality is the value type's own
+        ///     (<see cref="EqualityComparer{T}.Default" />), so a type without value equality agrees
+        ///     only with the same instance.
+        /// </remarks>
         /// <typeparam name="T">The value type.</typeparam>
         /// <param name="exceptionMessage">The message of the exception thrown on ambiguity.</param>
         /// <returns>The aggregator.</returns>
         public static Func<IEnumerable<T>, T?> SingleOrDefault<T>(string exceptionMessage)
             => values =>
             {
-                var materialized = values.ToList();
+                var materialized = values
+                    .Distinct()
+                    .ToList();
                 return materialized.Count <= 1
                     ? materialized.FirstOrDefault()
                     : throw new InvalidOperationException(exceptionMessage);
