@@ -13,17 +13,20 @@ internal static class TestFailures
 
     internal static Failure SomethingBroke(string detail = "something broke")
         => FailureBuilder
-            .For(BrokeCode, "Something broke", detail)
+            .For(BrokeCode, "Something broke")
+            .WithDetails(detail)
             .BuildFailure();
 
     internal static Failure SideEffectBroke(string detail = "the side effect broke")
         => FailureBuilder
-            .For(SideEffectCode, "Side effect broke", detail)
+            .For(SideEffectCode, "Side effect broke")
+            .WithDetails(detail)
             .BuildFailure();
 
     internal static Failure SomethingElseBroke(string detail = "something else broke")
         => FailureBuilder
-            .For(OtherCode, "Something else broke", detail)
+            .For(OtherCode, "Something else broke")
+            .WithDetails(detail)
             .BuildFailure();
 }
 

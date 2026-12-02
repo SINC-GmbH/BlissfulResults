@@ -23,7 +23,7 @@ public sealed class Failure : IEquatable<Failure>
     internal Failure(
         ErrorCode errorCode,
         string title,
-        string detail,
+        string? detail,
         FailureSeverity severity,
         string? traceId,
         Exception? exception,
@@ -41,19 +41,19 @@ public sealed class Failure : IEquatable<Failure>
     }
 
     /// <summary>
-    ///     The code identifying what went wrong. The one thing every failure must state.
+    ///     The code identifying what went wrong.
     /// </summary>
     public ErrorCode ErrorCode { get; }
 
     /// <summary>
-    ///     A short, human-readable summary — what a caller is shown.
+    ///     A short, human-readable summary.
     /// </summary>
     public string Title { get; }
 
     /// <summary>
-    ///     The explanation behind the <see cref="Title" />.
+    ///     The explanation behind the <see cref="Title" />, if one was given.
     /// </summary>
-    public string Detail { get; }
+    public string? Detail { get; }
 
     /// <summary>
     ///     How badly this failure is meant to be taken. Defaults to <see cref="FailureSeverity.Normal" />.
@@ -69,8 +69,7 @@ public sealed class Failure : IEquatable<Failure>
     ///     The exception this failure was created from, if it came from one.
     /// </summary>
     /// <remarks>
-    ///     A failure carrying an exception is still an ordinary failure — it does not throw and is
-    ///     not a distinct type. Compare by reference, as exceptions do.
+    ///     A failure carrying an exception is still an ordinary failure.
     /// </remarks>
     public Exception? Exception { get; }
 

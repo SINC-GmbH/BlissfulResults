@@ -150,7 +150,8 @@ public class ResultTests
         var result = Result.Try(
             (Action)(() => throw exception),
             thrown => FailureBuilder
-                .ForException(new ErrorCode("ERR-500"), thrown)
+                .For(new ErrorCode("ERR-500"), "Something threw")
+                .WithException(thrown)
                 .BuildFailure());
 
         result.IsFailure.Should().BeTrue();
@@ -275,7 +276,8 @@ public class ResultTests
         => Result
             .Fail([
                 FailureBuilder
-                    .For(new ErrorCode("ERR-1"), "First broke", "first detail")
+                    .For(new ErrorCode("ERR-1"), "First broke")
+                    .WithDetails("first detail")
                     .WithOrigin(FailureOrigin.Unknown)
                     .BuildFailure(),
                 FailureBuilder

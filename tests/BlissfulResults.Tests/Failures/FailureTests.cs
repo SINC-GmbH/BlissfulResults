@@ -10,7 +10,8 @@ public class FailureTests
         var exception = new InvalidOperationException("boom");
 
         var failure = FailureBuilder
-            .For(new ErrorCode("ERR-42"), "Title", "Detail")
+            .For(new ErrorCode("ERR-42"), "Title")
+            .WithDetails("Detail")
             .WithSeverity(FailureSeverity.Critical)
             .WithTraceId("trace-1")
             .WithException(exception)
@@ -31,7 +32,7 @@ public class FailureTests
             .For(new ErrorCode("ERR-1"), "Title")
             .BuildFailure();
 
-        failure.Detail.Should().BeEmpty();
+        failure.Detail.Should().BeNull();
         failure.Severity.Should().Be(FailureSeverity.Normal);
         failure.Exception.Should().BeNull();
     }
@@ -40,10 +41,12 @@ public class FailureTests
     public void Compares_by_value()
     {
         var one = FailureBuilder
-            .For(new ErrorCode("ERR-1"), "Title", "Detail")
+            .For(new ErrorCode("ERR-1"), "Title")
+            .WithDetails("Detail")
             .BuildFailure();
         var other = FailureBuilder
-            .For(new ErrorCode("ERR-1"), "Title", "Detail")
+            .For(new ErrorCode("ERR-1"), "Title")
+            .WithDetails("Detail")
             .BuildFailure();
 
         one.Should().Be(other);
@@ -55,7 +58,9 @@ public class FailureTests
     [Fact]
     public void Ignores_the_trace_id()
     {
-        var expected = FailureBuilder.BuildFailure(new ErrorCode("ERR-1"), "Title");
+        var expected = FailureBuilder
+            .For(new ErrorCode("ERR-1"), "Title")
+            .BuildFailure();
         var duringARequest = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithTraceId("trace-1")
@@ -84,7 +89,8 @@ public class FailureTests
     [Fact]
     public void Renders_every_known_property_for_diagnostics()
         => FailureBuilder
-            .For(new ErrorCode("ERR-42"), "Title", "Detail")
+            .For(new ErrorCode("ERR-42"), "Title")
+            .WithDetails("Detail")
             .WithSeverity(FailureSeverity.High)
             .WithTraceId("trace-1")
             .WithOrigin(new FailureOrigin("Asm", "/src/File.cs", 42))

@@ -19,9 +19,9 @@ public static class ResultFailures
             .For(
                 NoLinksProvidedErrorCode,
                 "No links provided",
-                "FirstSuccessful was called with an empty sequence of links, so there was nothing to try.",
-                callSite.FilePath,
-                callSite.LineNumber)
+                filePath: callSite.FilePath,
+                lineNumber: callSite.LineNumber)
+            .WithDetails("FirstSuccessful was called with an empty sequence of links, so there was nothing to try.")
             .WithOrigin(callSite)
             .WithSeverity(FailureSeverity.High)
             .BuildFailure();

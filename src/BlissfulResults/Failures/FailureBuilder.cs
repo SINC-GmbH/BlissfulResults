@@ -9,12 +9,13 @@ namespace BlissfulResults;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         An error code and a title are required, because a failure without them is one nobody can
-///         act on. Everything else is optional and added by chaining.
+///         An error code and a title are required.
+///         Everything else is optional and added by chaining,
+///         or set by the runtime.
 ///     </para>
 ///     <para>
-///         Every <c>With…</c> method <b>sets</b> its property: calling one twice keeps the second
-///         value. There is no silent first-write-wins.
+///         Every <c>With…</c> method <b>sets</b> its property: calling one multiple times keeps the last
+///         value.
 ///     </para>
 ///     <example>
 ///         <code>
@@ -31,17 +32,16 @@ public sealed class FailureBuilder
     private readonly Dictionary<Type, FailurePropertySlot> _properties = [];
     private ErrorCode _errorCode;
     private string _title;
-    private string _detail;
+    private string? _detail;
     private FailureSeverity _severity = FailureSeverity.Normal;
     private string? _traceId;
     private Exception? _exception;
     private FailureOrigin _origin;
 
-    private FailureBuilder(ErrorCode errorCode, string title, string detail, FailureOrigin origin)
+    private FailureBuilder(ErrorCode errorCode, string title, FailureOrigin origin)
     {
         _errorCode = errorCode;
         _title = title;
-        _detail = detail;
         _origin = origin;
         _traceId = Activity.Current?.Id;
     }
@@ -51,7 +51,6 @@ public sealed class FailureBuilder
     /// </summary>
     /// <param name="errorCode">The code identifying what went wrong.</param>
     /// <param name="title">A short, human-readable summary.</param>
-    /// <param name="detail">The explanation behind the title.</param>
     /// <param name="filePath">Filled in by the compiler.</param>
     /// <param name="lineNumber">Filled in by the compiler.</param>
     /// <returns>The builder, for further chaining.</returns>
@@ -59,61 +58,12 @@ public sealed class FailureBuilder
     public static FailureBuilder For(
         ErrorCode errorCode,
         string title,
-        string detail = "",
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
         => new(
-            errorCode.GuardNotNull(title, detail, filePath),
+            errorCode.GuardNotNull(title, filePath),
             title,
-            detail,
             FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber));
-
-    /// <summary>
-    ///     Starts building a failure from an exception, taking its message as the title and
-    ///     carrying the exception itself.
-    /// </summary>
-    /// <param name="errorCode">The code identifying what went wrong.</param>
-    /// <param name="exception">The exception that caused the failure.</param>
-    /// <param name="title">A summary. Defaults to the exception's message.</param>
-    /// <param name="filePath">Filled in by the compiler.</param>
-    /// <param name="lineNumber">Filled in by the compiler.</param>
-    /// <returns>The builder, for further chaining.</returns>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static FailureBuilder ForException(
-        ErrorCode errorCode,
-        Exception exception,
-        string? title = null,
-        [CallerFilePath] string filePath = "",
-        [CallerLineNumber] int lineNumber = 0)
-        => new FailureBuilder(
-                errorCode.GuardNotNull(exception, filePath),
-                title ?? exception.Message,
-                string.Empty,
-                FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber))
-            .WithException(exception);
-
-    /// <summary>
-    ///     Builds a failure in one call, for the common case that needs no further properties.
-    /// </summary>
-    /// <param name="errorCode">The code identifying what went wrong.</param>
-    /// <param name="title">A short, human-readable summary.</param>
-    /// <param name="detail">The explanation behind the title.</param>
-    /// <param name="filePath">Filled in by the compiler.</param>
-    /// <param name="lineNumber">Filled in by the compiler.</param>
-    /// <returns>The failure.</returns>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static Failure BuildFailure(
-        ErrorCode errorCode,
-        string title,
-        string detail = "",
-        [CallerFilePath] string filePath = "",
-        [CallerLineNumber] int lineNumber = 0)
-        => new FailureBuilder(
-                errorCode.GuardNotNull(title, detail, filePath),
-                title,
-                detail,
-                FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber))
-            .BuildFailure();
 
     /// <summary>
     ///     Sets the error code.

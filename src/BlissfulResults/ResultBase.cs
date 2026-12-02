@@ -92,7 +92,8 @@ public abstract class ResultBase
     {
         var details = _failures
             .Select(failure => failure.Detail)
-            .Where(detail => !string.IsNullOrEmpty(detail))
+            .OfType<string>()
+            .Where(detail => detail.Length > 0)
             .Distinct()
             .ToArray();
 

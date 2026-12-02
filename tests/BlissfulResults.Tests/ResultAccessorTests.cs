@@ -44,7 +44,7 @@ public class ResultAccessorTests
         var result = Result.Fail(TestFailures.SomethingBroke("very specific"));
 
         result
-            .HasFailure(failure => failure.Detail.Contains("specific"))
+            .HasFailure(failure => failure.Detail?.Contains("specific") == true)
             .Should().BeTrue();
         result
             .HasFailure(failure => failure.Severity == FailureSeverity.Critical)
@@ -131,7 +131,8 @@ public class ResultAccessorTests
         var exception = new InvalidOperationException("boom");
         var result = Result.Fail(
             FailureBuilder
-                .ForException(new ErrorCode("ERR-500"), exception)
+                .For(new ErrorCode("ERR-500"), "Something threw")
+                .WithException(exception)
                 .BuildFailure());
 
         result
@@ -145,10 +146,12 @@ public class ResultAccessorTests
         var result = Result.Fail(
         [
             FailureBuilder
-                .ForException(new ErrorCode("ERR-500"), new InvalidOperationException("one"))
+                .For(new ErrorCode("ERR-500"), "Something threw")
+                .WithException(new InvalidOperationException("one"))
                 .BuildFailure(),
             FailureBuilder
-                .ForException(new ErrorCode("ERR-500"), new InvalidOperationException("two"))
+                .For(new ErrorCode("ERR-500"), "Something threw")
+                .WithException(new InvalidOperationException("two"))
                 .BuildFailure()
         ]);
 

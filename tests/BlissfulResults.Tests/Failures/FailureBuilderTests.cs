@@ -44,29 +44,6 @@ public class FailureBuilderTests
     }
 
     [Fact]
-    public void For_exception_takes_the_message_as_the_title()
-    {
-        var exception = new InvalidOperationException("boom");
-
-        var failure = FailureBuilder
-            .ForException(new ErrorCode("ERR-1"), exception)
-            .BuildFailure();
-
-        failure.Title.Should().Be("boom");
-        failure.Exception.Should().BeSameAs(exception);
-    }
-
-    [Fact]
-    public void For_exception_accepts_an_explicit_title()
-    {
-        var failure = FailureBuilder
-            .ForException(new ErrorCode("ERR-1"), new InvalidOperationException("boom"), "Could not save")
-            .BuildFailure();
-
-        failure.Title.Should().Be("Could not save");
-    }
-
-    [Fact]
     public void Builds_a_failed_result()
     {
         FailureBuilder
@@ -77,16 +54,5 @@ public class FailureBuilderTests
             .For(new ErrorCode("ERR-1"), "Title")
             .BuildResult<string>().IsFailure
             .Should().BeTrue();
-    }
-
-    [Fact]
-    public void One_call_shortcut_builds_the_same_failure()
-    {
-        var failure = FailureBuilder.BuildFailure(new ErrorCode("ERR-1"), "Title", "Detail");
-
-        failure.ErrorCode.Should().Be(new ErrorCode("ERR-1"));
-        failure.Title.Should().Be("Title");
-        failure.Detail.Should().Be("Detail");
-        failure.Origin.AssemblyName.Should().Be(typeof(FailureBuilderTests).Assembly.GetName().Name);
     }
 }

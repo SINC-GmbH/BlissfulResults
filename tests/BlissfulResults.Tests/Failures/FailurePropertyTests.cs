@@ -206,7 +206,8 @@ public class FailurePropertyTests
     [Fact]
     public void Slots_render_alongside_every_known_property()
         => FailureBuilder
-            .For(new ErrorCode("ERR-42"), "Title", "Detail")
+            .For(new ErrorCode("ERR-42"), "Title")
+            .WithDetails("Detail")
             .WithSeverity(FailureSeverity.High)
             .WithTraceId("trace-1")
             .WithOrigin(new FailureOrigin("Asm", "/src/File.cs", 42))
