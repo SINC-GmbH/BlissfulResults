@@ -7,6 +7,29 @@ _Fluent railway-oriented error handling that focuses on the happy path._
 - Targets `net10.0` (C# 14).
 - **Zero dependencies.**
 
+## Contents
+
+- [Example](#example)
+- [Opinionated Failures](#opinionated-failures)
+- [Comparison with FluentResults](#comparison-with-fluentresults)
+- [Mental model](#mental-model)
+- [The failure](#the-failure)
+  - [Reading across a result's failures](#reading-across-a-results-failures)
+  - [The extension point: typed slots](#the-extension-point-typed-slots)
+- [Creating and consuming a result](#creating-and-consuming-a-result)
+  - [The opt-in: `BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow)
+- [The two side-effect families: `Do` vs. `Tap`](#the-two-side-effect-families-do-vs-tap)
+- [Extension reference](#extension-reference)
+  - [Guarding & validation](#guarding--validation)
+  - [Transforming & producing values](#transforming--producing-values)
+  - [Branching & combining](#branching--combining)
+  - [Side effects that cannot fail — `Do` family](#side-effects-that-cannot-fail--do-family)
+  - [Side effects that may fail — `Tap` family](#side-effects-that-may-fail--tap-family)
+  - [Leaving the rails](#leaving-the-rails)
+  - [Failure handling](#failure-handling)
+- [Migrating from FluentResults](#migrating-from-fluentresults)
+- [License](#license)
+
 ## Example
 
 **Send the bill for a customer's open order:**
@@ -295,29 +318,6 @@ forwards them unchanged. It returns nothing, so it cannot accidentally swallow o
 ```csharp
 await Process(command).IfFailed(failures => _log.Warn(failures[0].ToString()));
 ```
-
-## A complete example
-
-A handler that approves an order. It must load the order in its base type, assert it has been
-submitted, approve it (which produces a new entity but can fail), swap the entities in the
-repository, write an audit entry, persist, and return the read model.
-
-```csharp
-public Task<Result<OrderDetails>> HandleAsync(Command command, CancellationToken ct)
-    => _repository
-        .GetOrderAsync(command.OrderId, ct)
-        .EnsureOfType<Order, SubmittedOrder>(
-            order => Failures.OrderNotSubmitted(order.Id))
-        .Append(submitted => submitted.Approve(_timeProvider))
-        .Do(pair => _repository.ReplaceEntity(pair.PassedThrough, pair.Produced, ct))
-        .Do(pair => WriteAuditEntry(command, pair.Produced, ct))
-        .Tap(pair => _repository.SaveChangesAsync(pair.Produced, ct))
-        .Bind(_ => _queries.GetOrderDetails(command.OrderId, ct));
-```
-
-Each step reads as one line: guard, derive, two safe side effects, one fallible side effect, one
-bind. Written by hand the same logic needs five `IsFailure` checks, three failure re-shapes, a manual
-cast and a temporary for every intermediate value — and it is easy to get subtly wrong.
 
 ## Migrating from FluentResults
 
