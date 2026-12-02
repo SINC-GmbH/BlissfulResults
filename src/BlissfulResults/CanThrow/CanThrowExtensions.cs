@@ -16,7 +16,7 @@ public static class CanThrowExtensions
         ///     inside the combinators.
         /// </exception>
         public T Value
-            => result.Value;
+            => result.GuardNotNull().Value;
 
         /// <summary>
         ///     Re-shapes this failed result to one of another value type, carrying the same failures.
@@ -27,7 +27,9 @@ public static class CanThrowExtensions
         ///     Thrown on the success track: re-shaping a value is <c>Map</c>'s job, not this one's.
         /// </exception>
         public Result<TNew> Reshape<TNew>()
-            => result.Reshape<TNew>();
+            => result
+                .GuardNotNull()
+                .Reshape<TNew>();
     }
 
     extension(Result result)
@@ -42,7 +44,9 @@ public static class CanThrowExtensions
         ///     <typeparamref name="T" /> to offer, so <c>Produce</c> is what you want instead.
         /// </exception>
         public Result<T> Reshape<T>()
-            => result.Reshape<T>();
+            => result
+                .GuardNotNull()
+                .Reshape<T>();
     }
 
     extension<TInput>(Task<Result<TInput>> inputTask)
@@ -56,7 +60,7 @@ public static class CanThrowExtensions
         ///     Thrown on the success track: re-shaping a value is <c>Map</c>'s job, not this one's.
         /// </exception>
         public async Task<Result<TTarget>> Reshape<TTarget>()
-            => (await inputTask.ConfigureAwait(false)).Reshape<TTarget>();
+            => (await inputTask.GuardNotNull().ConfigureAwait(false)).Reshape<TTarget>();
     }
 
     extension(Aggregators)
@@ -74,14 +78,17 @@ public static class CanThrowExtensions
         /// <param name="exceptionMessage">The message of the exception thrown on ambiguity.</param>
         /// <returns>The aggregator.</returns>
         public static Func<IEnumerable<T>, T?> SingleOrDefault<T>(string exceptionMessage)
-            => values =>
-            {
-                var materialized = values
-                    .Distinct()
-                    .ToList();
-                return materialized.Count <= 1
-                    ? materialized.FirstOrDefault()
-                    : throw new InvalidOperationException(exceptionMessage);
-            };
+            => SingleOrThrow<T>(exceptionMessage.GuardNotNull());
     }
+
+    private static Func<IEnumerable<T>, T?> SingleOrThrow<T>(string exceptionMessage)
+        => values =>
+        {
+            var materialized = values
+                .Distinct()
+                .ToList();
+            return materialized.Count <= 1
+                ? materialized.FirstOrDefault()
+                : throw new InvalidOperationException(exceptionMessage);
+        };
 }

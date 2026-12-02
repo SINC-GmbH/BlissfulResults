@@ -130,6 +130,19 @@ public class ResultTests
     }
 
     [Fact]
+    public void The_failures_cannot_be_changed_through_a_cast()
+    {
+        var result = Result.Fail<string>(TestFailures.SomethingBroke());
+        var derived = result.Map(value => value.Length);
+
+        result.Failures.Should().NotBeAssignableTo<Failure[]>();
+        var overwrite = () => ((IList<Failure>)result.Failures)[0] = TestFailures.SomethingElseBroke();
+
+        overwrite.Should().Throw<NotSupportedException>();
+        derived.Failures.Should().Equal(TestFailures.SomethingBroke());
+    }
+
+    [Fact]
     public void Try_turns_a_thrown_exception_into_a_failure()
     {
         var exception = new InvalidOperationException("boom");

@@ -20,6 +20,8 @@ public static class IfFailedExtensions
         /// <returns>The input result.</returns>
         public Result IfFailed(Action<IReadOnlyList<Failure>> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 sideEffect(input.Failures);
@@ -35,6 +37,8 @@ public static class IfFailedExtensions
         /// <returns>The input result.</returns>
         public async Task<Result> IfFailed(Func<IReadOnlyList<Failure>, Task> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 await sideEffect(input.Failures).ConfigureAwait(false);
@@ -48,11 +52,11 @@ public static class IfFailedExtensions
     {
         /// <inheritdoc cref="IfFailed(Result,Action{IReadOnlyList{Failure}})" />
         public async Task<Result> IfFailed(Action<IReadOnlyList<Failure>> sideEffect)
-            => (await inputTask.ConfigureAwait(false)).IfFailed(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).IfFailed(sideEffect);
 
         /// <inheritdoc cref="IfFailed(Result,Func{IReadOnlyList{Failure},Task})" />
         public async Task<Result> IfFailed(Func<IReadOnlyList<Failure>, Task> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .IfFailed(sideEffect)
                 .ConfigureAwait(false);
     }
@@ -68,6 +72,8 @@ public static class IfFailedExtensions
         /// <returns>The input result.</returns>
         public Result<T> IfFailed(Action<IReadOnlyList<Failure>> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 sideEffect(input.Failures);
@@ -83,6 +89,8 @@ public static class IfFailedExtensions
         /// <returns>The input result.</returns>
         public async Task<Result<T>> IfFailed(Func<IReadOnlyList<Failure>, Task> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 await sideEffect(input.Failures).ConfigureAwait(false);
@@ -96,11 +104,11 @@ public static class IfFailedExtensions
     {
         /// <inheritdoc cref="IfFailed{T}(Result{T},Action{IReadOnlyList{Failure}})" />
         public async Task<Result<T>> IfFailed(Action<IReadOnlyList<Failure>> sideEffect)
-            => (await inputTask.ConfigureAwait(false)).IfFailed(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).IfFailed(sideEffect);
 
         /// <inheritdoc cref="IfFailed{T}(Result{T},Func{IReadOnlyList{Failure},Task})" />
         public async Task<Result<T>> IfFailed(Func<IReadOnlyList<Failure>, Task> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .IfFailed(sideEffect)
                 .ConfigureAwait(false);
     }

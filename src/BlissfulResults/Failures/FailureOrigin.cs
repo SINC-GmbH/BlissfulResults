@@ -17,6 +17,16 @@ namespace BlissfulResults;
 public readonly record struct FailureOrigin(string AssemblyName, string FilePath, int LineNumber)
 {
     /// <summary>
+    ///     The assembly that created the failure.
+    /// </summary>
+    public string AssemblyName { get; init; } = AssemblyName.GuardNotNull();
+
+    /// <summary>
+    ///     The source file that created the failure.
+    /// </summary>
+    public string FilePath { get; init; } = FilePath.GuardNotNull();
+
+    /// <summary>
     ///     An origin that could not be determined.
     /// </summary>
     public static FailureOrigin Unknown { get; } = new(string.Empty, string.Empty, 0);
@@ -35,7 +45,7 @@ public readonly record struct FailureOrigin(string AssemblyName, string FilePath
         Assembly? callingAssembly,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
-        => new(callingAssembly?.GetName().Name ?? string.Empty, filePath, lineNumber);
+        => new(callingAssembly?.GetName().Name ?? string.Empty, filePath.GuardNotNull(), lineNumber);
 
     /// <inheritdoc />
     public override string ToString()

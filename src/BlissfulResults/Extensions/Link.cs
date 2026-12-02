@@ -11,7 +11,13 @@ namespace BlissfulResults.Extensions;
 /// </param>
 public record Link<T>(
     Func<Result<T>> Attempt,
-    Func<Result<T>, bool>? ContinuationCondition = null);
+    Func<Result<T>, bool>? ContinuationCondition = null)
+{
+    /// <summary>
+    ///     The attempt to evaluate.
+    /// </summary>
+    public Func<Result<T>> Attempt { get; init; } = Attempt.GuardNotNull();
+}
 
 /// <summary>
 ///     One attempt in a <c>FirstSuccessful</c> chain.
@@ -23,7 +29,13 @@ public record Link<T>(
 /// </param>
 public record Link(
     Func<Result> Attempt,
-    Func<Result, bool>? ContinuationCondition = null);
+    Func<Result, bool>? ContinuationCondition = null)
+{
+    /// <summary>
+    ///     The attempt to evaluate.
+    /// </summary>
+    public Func<Result> Attempt { get; init; } = Attempt.GuardNotNull();
+}
 
 /// <summary>
 ///     One asynchronous attempt in a <c>FirstSuccessful</c> chain.
@@ -36,7 +48,13 @@ public record Link(
 /// </param>
 public record LinkAsync<T>(
     Func<Task<Result<T>>> Attempt,
-    Func<Result<T>, bool>? ContinuationCondition = null);
+    Func<Result<T>, bool>? ContinuationCondition = null)
+{
+    /// <summary>
+    ///     The attempt to evaluate.
+    /// </summary>
+    public Func<Task<Result<T>>> Attempt { get; init; } = Attempt.GuardNotNull();
+}
 
 /// <summary>
 ///     One asynchronous attempt in a <c>FirstSuccessful</c> chain.
@@ -48,4 +66,10 @@ public record LinkAsync<T>(
 /// </param>
 public record LinkAsync(
     Func<Task<Result>> Attempt,
-    Func<Result, bool>? ContinuationCondition = null);
+    Func<Result, bool>? ContinuationCondition = null)
+{
+    /// <summary>
+    ///     The attempt to evaluate.
+    /// </summary>
+    public Func<Task<Result>> Attempt { get; init; } = Attempt.GuardNotNull();
+}

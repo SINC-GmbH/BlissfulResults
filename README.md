@@ -153,7 +153,9 @@ should end. Everything before it stays inside the combinators and never touches 
 
 Everything in `BlissfulResults` and `BlissfulResults.Extensions` is safe: no member throws because a
 result is on the wrong track. The operations that only make sense on one track live in
-`BlissfulResults.CanThrow`, so a `using` of it marks the file as one that steps off the safe API:
+`BlissfulResults.CanThrow`, so a `using` of it marks the file as one that steps off the safe API.
+The one exception is the library boundary: every public member throws an `ArgumentNullException`
+when handed a `null` it does not accept, since that is a bug in the calling code, not a failure.
 
 | Member                                          | Throws when               | Safe alternative           |
 | ----------------------------------------------- | ------------------------- | -------------------------- |

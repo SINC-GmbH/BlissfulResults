@@ -18,6 +18,8 @@ public static class DoExtensions
         /// <returns>The input result.</returns>
         public Result<T> Do(Action<T> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsSuccess)
             {
                 sideEffect(input.Value);
@@ -35,6 +37,8 @@ public static class DoExtensions
         /// <returns>The input result.</returns>
         public async Task<Result<T>> Do(Func<T, Task> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsSuccess)
             {
                 await sideEffect(input.Value).ConfigureAwait(false);
@@ -48,11 +52,11 @@ public static class DoExtensions
     {
         /// <inheritdoc cref="Do{T}(Result{T},Action{T})" />
         public async Task<Result<T>> Do(Action<T> sideEffect)
-            => (await inputTask.ConfigureAwait(false)).Do(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).Do(sideEffect);
 
         /// <inheritdoc cref="Do{T}(Result{T},Func{T,Task})" />
         public async Task<Result<T>> Do(Func<T, Task> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .Do(sideEffect)
                 .ConfigureAwait(false);
     }
@@ -68,6 +72,8 @@ public static class DoExtensions
         /// <returns>The input result.</returns>
         public Result Do(Action sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsSuccess)
             {
                 sideEffect();
@@ -85,6 +91,8 @@ public static class DoExtensions
         /// <returns>The input result.</returns>
         public async Task<Result> Do(Func<Task> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsSuccess)
             {
                 await sideEffect().ConfigureAwait(false);
@@ -98,11 +106,11 @@ public static class DoExtensions
     {
         /// <inheritdoc cref="Do(Result,Action)" />
         public async Task<Result> Do(Action sideEffect)
-            => (await inputTask.ConfigureAwait(false)).Do(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).Do(sideEffect);
 
         /// <inheritdoc cref="Do(Result,Func{Task})" />
         public async Task<Result> Do(Func<Task> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .Do(sideEffect)
                 .ConfigureAwait(false);
     }

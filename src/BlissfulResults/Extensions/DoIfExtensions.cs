@@ -22,6 +22,8 @@ public static class DoIfExtensions
             Func<T, bool> condition,
             Action<T> sideEffect)
         {
+            input.GuardNotNull(condition, sideEffect);
+
             if (input.IsSuccess && condition(input.Value))
             {
                 sideEffect(input.Value);
@@ -35,6 +37,8 @@ public static class DoIfExtensions
             Func<T, bool> condition,
             Func<T, Task> sideEffect)
         {
+            input.GuardNotNull(condition, sideEffect);
+
             if (input.IsSuccess && condition(input.Value))
             {
                 await sideEffect(input.Value).ConfigureAwait(false);
@@ -48,6 +52,8 @@ public static class DoIfExtensions
             Func<T, Task<bool>> condition,
             Action<T> sideEffect)
         {
+            input.GuardNotNull(condition, sideEffect);
+
             if (input.IsSuccess && await condition(input.Value).ConfigureAwait(false))
             {
                 sideEffect(input.Value);
@@ -61,6 +67,8 @@ public static class DoIfExtensions
             Func<T, Task<bool>> condition,
             Func<T, Task> sideEffect)
         {
+            input.GuardNotNull(condition, sideEffect);
+
             if (input.IsSuccess && await condition(input.Value).ConfigureAwait(false))
             {
                 await sideEffect(input.Value).ConfigureAwait(false);
@@ -76,13 +84,13 @@ public static class DoIfExtensions
         public async Task<Result<T>> DoIf(
             Func<T, bool> condition,
             Action<T> sideEffect)
-            => (await inputTask.ConfigureAwait(false)).DoIf(condition, sideEffect);
+            => (await inputTask.GuardNotNull(condition, sideEffect).ConfigureAwait(false)).DoIf(condition, sideEffect);
 
         /// <inheritdoc cref="DoIf{T}(Result{T},Func{T,bool},Action{T})" />
         public async Task<Result<T>> DoIf(
             Func<T, bool> condition,
             Func<T, Task> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, sideEffect).ConfigureAwait(false))
                 .DoIf(condition, sideEffect)
                 .ConfigureAwait(false);
 
@@ -90,7 +98,7 @@ public static class DoIfExtensions
         public async Task<Result<T>> DoIf(
             Func<T, Task<bool>> condition,
             Action<T> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, sideEffect).ConfigureAwait(false))
                 .DoIf(condition, sideEffect)
                 .ConfigureAwait(false);
 
@@ -98,7 +106,7 @@ public static class DoIfExtensions
         public async Task<Result<T>> DoIf(
             Func<T, Task<bool>> condition,
             Func<T, Task> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, sideEffect).ConfigureAwait(false))
                 .DoIf(condition, sideEffect)
                 .ConfigureAwait(false);
     }

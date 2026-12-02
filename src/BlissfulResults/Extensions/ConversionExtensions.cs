@@ -20,6 +20,6 @@ public static class ConversionExtensions
         /// </summary>
         /// <returns>The non-generic result.</returns>
         public async Task<Result> DropValue()
-            => (await inputTask.ConfigureAwait(false)).DropValue();
+            => (await inputTask.GuardNotNull().ConfigureAwait(false)).DropValue();
     }
 }

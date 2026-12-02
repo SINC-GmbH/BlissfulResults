@@ -36,7 +36,7 @@ public static class FirstSuccessfulExtensions
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0)
             => Evaluate(
-                links,
+                links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result.Fail<T>,
@@ -50,7 +50,7 @@ public static class FirstSuccessfulExtensions
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0)
             => Evaluate(
-                links,
+                links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result.Fail,
@@ -64,7 +64,7 @@ public static class FirstSuccessfulExtensions
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0)
             => EvaluateAsync(
-                links,
+                links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result.Fail<T>,
@@ -78,7 +78,7 @@ public static class FirstSuccessfulExtensions
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0)
             => EvaluateAsync(
-                links,
+                links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result.Fail,

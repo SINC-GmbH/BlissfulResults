@@ -63,7 +63,7 @@ public sealed class FailureBuilder
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
         => new(
-            errorCode,
+            errorCode.GuardNotNull(title, detail, filePath),
             title,
             detail,
             FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber));
@@ -86,7 +86,7 @@ public sealed class FailureBuilder
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
         => new FailureBuilder(
-                errorCode,
+                errorCode.GuardNotNull(exception, filePath),
                 title ?? exception.Message,
                 string.Empty,
                 FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber))
@@ -109,7 +109,7 @@ public sealed class FailureBuilder
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
         => new FailureBuilder(
-                errorCode,
+                errorCode.GuardNotNull(title, detail, filePath),
                 title,
                 detail,
                 FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber))
@@ -122,7 +122,7 @@ public sealed class FailureBuilder
     /// <returns>The builder, for further chaining.</returns>
     public FailureBuilder WithErrorCode(ErrorCode errorCode)
     {
-        _errorCode = errorCode;
+        _errorCode = errorCode.GuardNotNull();
         return this;
     }
 
@@ -133,7 +133,7 @@ public sealed class FailureBuilder
     /// <returns>The builder, for further chaining.</returns>
     public FailureBuilder WithTitle(string title)
     {
-        _title = title;
+        _title = title.GuardNotNull();
         return this;
     }
 
@@ -144,7 +144,7 @@ public sealed class FailureBuilder
     /// <returns>The builder, for further chaining.</returns>
     public FailureBuilder WithDetails(string detail)
     {
-        _detail = detail;
+        _detail = detail.GuardNotNull();
         return this;
     }
 
@@ -188,7 +188,7 @@ public sealed class FailureBuilder
     /// <returns>The builder, for further chaining.</returns>
     public FailureBuilder WithException(Exception exception)
     {
-        _exception = exception;
+        _exception = exception.GuardNotNull();
         return this;
     }
 
@@ -203,7 +203,7 @@ public sealed class FailureBuilder
         where TProperty : IFailureProperty<TProperty, TValue>
     {
         _properties[typeof(TProperty)] = new FailurePropertySlot(
-            property,
+            property.GuardNotNull(),
             TProperty.Label,
             property.Value?.ToString());
         return this;

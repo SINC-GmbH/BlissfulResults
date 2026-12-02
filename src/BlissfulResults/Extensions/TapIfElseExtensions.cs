@@ -25,7 +25,7 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Result> ifTrue,
             Func<T, Result> ifFalse)
-            => input.IsSuccess && condition(input.Value)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && condition(input.Value)
                 ? input.Tap(ifTrue)
                 : input.Tap(ifFalse);
 
@@ -34,7 +34,7 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Result> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => input.IsSuccess && condition(input.Value)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && condition(input.Value)
                 ? input.Tap(ifTrue)
                 : await input
                     .Tap(ifFalse)
@@ -45,7 +45,7 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Result> ifFalse)
-            => input.IsSuccess && condition(input.Value)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && condition(input.Value)
                 ? await input
                     .Tap(ifTrue)
                     .ConfigureAwait(false)
@@ -56,7 +56,7 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => input.IsSuccess && condition(input.Value)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && condition(input.Value)
                 ? await input
                     .Tap(ifTrue)
                     .ConfigureAwait(false)
@@ -71,7 +71,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Result> ifTrue,
             Func<T, Result> ifFalse)
-            => input.IsSuccess && await condition(input.Value).ConfigureAwait(false)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && await condition(input.Value).ConfigureAwait(false)
                 ? input.Tap(ifTrue)
                 : input.Tap(ifFalse);
 
@@ -80,7 +80,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Result> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => input.IsSuccess && await condition(input.Value).ConfigureAwait(false)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && await condition(input.Value).ConfigureAwait(false)
                 ? input.Tap(ifTrue)
                 : await input
                     .Tap(ifFalse)
@@ -91,7 +91,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Result> ifFalse)
-            => input.IsSuccess && await condition(input.Value).ConfigureAwait(false)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && await condition(input.Value).ConfigureAwait(false)
                 ? await input
                     .Tap(ifTrue)
                     .ConfigureAwait(false)
@@ -102,7 +102,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => input.IsSuccess && await condition(input.Value).ConfigureAwait(false)
+            => input.GuardNotNull(condition, ifTrue, ifFalse).IsSuccess && await condition(input.Value).ConfigureAwait(false)
                 ? await input
                     .Tap(ifTrue)
                     .ConfigureAwait(false)
@@ -120,14 +120,14 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Result> ifTrue,
             Func<T, Result> ifFalse)
-            => (await inputTask.ConfigureAwait(false)).TapIfElse(condition, ifTrue, ifFalse);
+            => (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false)).TapIfElse(condition, ifTrue, ifFalse);
 
         /// <inheritdoc cref="TapIfElse{T}(Result{T},Func{T,bool},Func{T,Result},Func{T,Result})" />
         public async Task<Result<T>> TapIfElse(
             Func<T, bool> condition,
             Func<T, Result> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -136,7 +136,7 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Result> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -145,7 +145,7 @@ public static class TapIfElseExtensions
             Func<T, bool> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -156,7 +156,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Result> ifTrue,
             Func<T, Result> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -165,7 +165,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Result> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -174,7 +174,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Result> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -183,7 +183,7 @@ public static class TapIfElseExtensions
             Func<T, Task<bool>> condition,
             Func<T, Task<Result>> ifTrue,
             Func<T, Task<Result>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .TapIfElse(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
     }

@@ -21,6 +21,8 @@ public static class DoIfOfTypeExtensions
         public Result<T> DoIfOfType<TTarget>(Action<TTarget> sideEffect)
             where TTarget : T
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsSuccess && input.Value is TTarget value)
             {
                 sideEffect(value);
@@ -33,6 +35,8 @@ public static class DoIfOfTypeExtensions
         public async Task<Result<T>> DoIfOfType<TTarget>(Func<TTarget, Task> sideEffect)
             where TTarget : T
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsSuccess && input.Value is TTarget value)
             {
                 await sideEffect(value).ConfigureAwait(false);
@@ -47,12 +51,12 @@ public static class DoIfOfTypeExtensions
         /// <inheritdoc cref="DoIfOfType{T,TTarget}(Result{T},Action{TTarget})" />
         public async Task<Result<T>> DoIfOfType<TTarget>(Action<TTarget> sideEffect)
             where TTarget : T
-            => (await inputTask.ConfigureAwait(false)).DoIfOfType<T, TTarget>(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).DoIfOfType<T, TTarget>(sideEffect);
 
         /// <inheritdoc cref="DoIfOfType{T,TTarget}(Result{T},Action{TTarget})" />
         public async Task<Result<T>> DoIfOfType<TTarget>(Func<TTarget, Task> sideEffect)
             where TTarget : T
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .DoIfOfType<T, TTarget>(sideEffect)
                 .ConfigureAwait(false);
     }

@@ -17,7 +17,7 @@ public static class ProduceExtensions
         /// <param name="value">Produces the value to attach.</param>
         /// <returns>A result carrying the value.</returns>
         public Result<T> Produce<T>(Func<T> value)
-            => input.IsFailure
+            => input.GuardNotNull(value).IsFailure
                 ? input.Reshape<T>()
                 : Result.Ok(value());
 
@@ -29,7 +29,7 @@ public static class ProduceExtensions
         /// <param name="value">Produces the value to attach.</param>
         /// <returns>A result carrying the value.</returns>
         public async Task<Result<T>> Produce<T>(Func<Task<T>> value)
-            => input.IsFailure
+            => input.GuardNotNull(value).IsFailure
                 ? input.Reshape<T>()
                 : Result.Ok(await value().ConfigureAwait(false));
     }
@@ -38,11 +38,11 @@ public static class ProduceExtensions
     {
         /// <inheritdoc cref="Produce{T}(Result,Func{T})" />
         public async Task<Result<T>> Produce<T>(Func<T> value)
-            => (await inputTask.ConfigureAwait(false)).Produce(value);
+            => (await inputTask.GuardNotNull(value).ConfigureAwait(false)).Produce(value);
 
         /// <inheritdoc cref="Produce{T}(Result,Func{Task{T}})" />
         public async Task<Result<T>> Produce<T>(Func<Task<T>> value)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(value).ConfigureAwait(false))
                 .Produce(value)
                 .ConfigureAwait(false);
     }

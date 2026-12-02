@@ -18,13 +18,13 @@ public static class BindExtensions
         /// <param name="next">The next step.</param>
         /// <returns>The result of the next step, or the forwarded failures.</returns>
         public Result<TTarget> Bind<TTarget>(Func<TInput, Result<TTarget>> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input.Reshape<TTarget>()
                 : next(input.Value);
 
         /// <inheritdoc cref="Bind{TInput,TTarget}(Result{TInput},Func{TInput,Result{TTarget}})" />
         public async Task<Result<TTarget>> Bind<TTarget>(Func<TInput, Task<Result<TTarget>>> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input.Reshape<TTarget>()
                 : await next(input.Value).ConfigureAwait(false);
 
@@ -35,13 +35,13 @@ public static class BindExtensions
         /// <param name="next">The next step.</param>
         /// <returns>The result of the next step, or the forwarded failures.</returns>
         public Result Bind(Func<TInput, Result> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input.DropValue()
                 : next(input.Value);
 
         /// <inheritdoc cref="Bind{TInput}(Result{TInput},Func{TInput,Result})" />
         public async Task<Result> Bind(Func<TInput, Task<Result>> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input.DropValue()
                 : await next(input.Value).ConfigureAwait(false);
     }
@@ -50,21 +50,21 @@ public static class BindExtensions
     {
         /// <inheritdoc cref="Bind{TInput,TTarget}(Result{TInput},Func{TInput,Result{TTarget}})" />
         public async Task<Result<TTarget>> Bind<TTarget>(Func<TInput, Result<TTarget>> next)
-            => (await inputTask.ConfigureAwait(false)).Bind(next);
+            => (await inputTask.GuardNotNull(next).ConfigureAwait(false)).Bind(next);
 
         /// <inheritdoc cref="Bind{TInput,TTarget}(Result{TInput},Func{TInput,Result{TTarget}})" />
         public async Task<Result<TTarget>> Bind<TTarget>(Func<TInput, Task<Result<TTarget>>> next)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(next).ConfigureAwait(false))
                 .Bind(next)
                 .ConfigureAwait(false);
 
         /// <inheritdoc cref="Bind{TInput}(Result{TInput},Func{TInput,Result})" />
         public async Task<Result> Bind(Func<TInput, Result> next)
-            => (await inputTask.ConfigureAwait(false)).Bind(next);
+            => (await inputTask.GuardNotNull(next).ConfigureAwait(false)).Bind(next);
 
         /// <inheritdoc cref="Bind{TInput}(Result{TInput},Func{TInput,Result})" />
         public async Task<Result> Bind(Func<TInput, Task<Result>> next)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(next).ConfigureAwait(false))
                 .Bind(next)
                 .ConfigureAwait(false);
     }
@@ -79,13 +79,13 @@ public static class BindExtensions
         /// <param name="next">The next step.</param>
         /// <returns>The result of the next step, or the forwarded failures.</returns>
         public Result Bind(Func<Result> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input
                 : next();
 
         /// <inheritdoc cref="Bind(Result,Func{Result})" />
         public async Task<Result> Bind(Func<Task<Result>> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input
                 : await next().ConfigureAwait(false);
 
@@ -97,13 +97,13 @@ public static class BindExtensions
         /// <param name="next">The next step.</param>
         /// <returns>The result of the next step, or the forwarded failures.</returns>
         public Result<TTarget> Bind<TTarget>(Func<Result<TTarget>> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input.Reshape<TTarget>()
                 : next();
 
         /// <inheritdoc cref="Bind{TTarget}(Result,Func{Result{TTarget}})" />
         public async Task<Result<TTarget>> Bind<TTarget>(Func<Task<Result<TTarget>>> next)
-            => input.IsFailure
+            => input.GuardNotNull(next).IsFailure
                 ? input.Reshape<TTarget>()
                 : await next().ConfigureAwait(false);
     }
@@ -112,21 +112,21 @@ public static class BindExtensions
     {
         /// <inheritdoc cref="Bind(Result,Func{Result})" />
         public async Task<Result> Bind(Func<Result> next)
-            => (await inputTask.ConfigureAwait(false)).Bind(next);
+            => (await inputTask.GuardNotNull(next).ConfigureAwait(false)).Bind(next);
 
         /// <inheritdoc cref="Bind(Result,Func{Result})" />
         public async Task<Result> Bind(Func<Task<Result>> next)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(next).ConfigureAwait(false))
                 .Bind(next)
                 .ConfigureAwait(false);
 
         /// <inheritdoc cref="Bind{TTarget}(Result,Func{Result{TTarget}})" />
         public async Task<Result<TTarget>> Bind<TTarget>(Func<Result<TTarget>> next)
-            => (await inputTask.ConfigureAwait(false)).Bind(next);
+            => (await inputTask.GuardNotNull(next).ConfigureAwait(false)).Bind(next);
 
         /// <inheritdoc cref="Bind{TTarget}(Result,Func{Result{TTarget}})" />
         public async Task<Result<TTarget>> Bind<TTarget>(Func<Task<Result<TTarget>>> next)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(next).ConfigureAwait(false))
                 .Bind(next)
                 .ConfigureAwait(false);
     }

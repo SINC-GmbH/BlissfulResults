@@ -25,25 +25,33 @@ public static class TapIfExtensions
         public Result<T> TapIf(
             Func<T, bool> condition,
             Func<T, Result> sideEffect)
-            => input.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => input
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
 
         /// <inheritdoc cref="TapIf{T}(Result{T},Func{T,bool},Func{T,Result})" />
         public Task<Result<T>> TapIf(
             Func<T, bool> condition,
             Func<T, Task<Result>> sideEffect)
-            => input.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => input
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
 
         /// <inheritdoc cref="TapIf{T}(Result{T},Func{T,bool},Func{T,Result})" />
         public Task<Result<T>> TapIf(
             Func<T, Task<bool>> condition,
             Func<T, Result> sideEffect)
-            => input.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => input
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
 
         /// <inheritdoc cref="TapIf{T}(Result{T},Func{T,bool},Func{T,Result})" />
         public Task<Result<T>> TapIf(
             Func<T, Task<bool>> condition,
             Func<T, Task<Result>> sideEffect)
-            => input.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => input
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
     }
 
     extension<T>(Task<Result<T>> inputTask)
@@ -52,24 +60,32 @@ public static class TapIfExtensions
         public Task<Result<T>> TapIf(
             Func<T, bool> condition,
             Func<T, Result> sideEffect)
-            => inputTask.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => inputTask
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
 
         /// <inheritdoc cref="TapIf{T}(Task{Result{T}},Func{T,bool},Func{T,Result})" />
         public Task<Result<T>> TapIf(
             Func<T, bool> condition,
             Func<T, Task<Result>> sideEffect)
-            => inputTask.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => inputTask
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
 
         /// <inheritdoc cref="TapIf{T}(Task{Result{T}},Func{T,bool},Func{T,Result})" />
         public Task<Result<T>> TapIf(
             Func<T, Task<bool>> condition,
             Func<T, Result> sideEffect)
-            => inputTask.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => inputTask
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
 
         /// <inheritdoc cref="TapIf{T}(Task{Result{T}},Func{T,bool},Func{T,Result})" />
         public Task<Result<T>> TapIf(
             Func<T, Task<bool>> condition,
             Func<T, Task<Result>> sideEffect)
-            => inputTask.TapIfElse(condition, sideEffect, _ => Result.Ok());
+            => inputTask
+                .GuardNotNull(condition, sideEffect)
+                .TapIfElse(condition, sideEffect, _ => Result.Ok());
     }
 }

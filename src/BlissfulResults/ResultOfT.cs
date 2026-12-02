@@ -53,7 +53,7 @@ public sealed class Result<T> : ResultBase
     /// </summary>
     /// <param name="failure">The failure.</param>
     public static implicit operator Result<T>(Failure failure)
-        => Fail([failure]);
+        => Fail([failure.GuardNotNull()]);
 
     internal static Result<T> Ok(T value)
         => new(value, []);

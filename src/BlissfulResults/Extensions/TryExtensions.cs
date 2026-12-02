@@ -24,6 +24,8 @@ public static class TryExtensions
         /// </remarks>
         public static Result Try(Action action, Func<Exception, Failure> onException)
         {
+            action.GuardNotNull(onException);
+
             try
             {
                 action();
@@ -48,6 +50,8 @@ public static class TryExtensions
         /// </exception>
         public static Result<T> Try<T>(Func<T> function, Func<Exception, Failure> onException)
         {
+            function.GuardNotNull(onException);
+
             try
             {
                 return Result.Ok(function());
@@ -70,6 +74,8 @@ public static class TryExtensions
         /// </exception>
         public static async Task<Result> Try(Func<Task> operation, Func<Exception, Failure> onException)
         {
+            operation.GuardNotNull(onException);
+
             try
             {
                 await operation().ConfigureAwait(false);
@@ -96,6 +102,8 @@ public static class TryExtensions
             Func<Task<T>> operation,
             Func<Exception, Failure> onException)
         {
+            operation.GuardNotNull(onException);
+
             try
             {
                 return Result.Ok(await operation().ConfigureAwait(false));

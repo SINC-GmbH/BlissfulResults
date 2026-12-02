@@ -26,7 +26,7 @@ public static class EnsureExtensions
         public Result<TInput> Ensure(
             Func<TInput, bool> condition,
             Func<TInput, Failure> onFailure)
-            => input.IsFailure || condition(input.Value)
+            => input.GuardNotNull(condition, onFailure).IsFailure || condition(input.Value)
                 ? input
                 : Result.Fail<TInput>(onFailure(input.Value));
 
@@ -34,7 +34,7 @@ public static class EnsureExtensions
         public async Task<Result<TInput>> Ensure(
             Func<TInput, Task<bool>> condition,
             Func<TInput, Failure> onFailure)
-            => input.IsFailure || await condition(input.Value).ConfigureAwait(false)
+            => input.GuardNotNull(condition, onFailure).IsFailure || await condition(input.Value).ConfigureAwait(false)
                 ? input
                 : Result.Fail<TInput>(onFailure(input.Value));
 
@@ -62,6 +62,7 @@ public static class EnsureExtensions
         public Result<TTarget> EnsureOfType<TTarget>(Func<TInput, Failure> onFailure)
             where TTarget : TInput
             => input
+                .GuardNotNull(onFailure)
                 .Ensure(value => value is TTarget, onFailure)
                 .Map(value => (TTarget)value!);
     }
@@ -72,20 +73,20 @@ public static class EnsureExtensions
         public async Task<Result<TInput>> Ensure(
             Func<TInput, bool> condition,
             Func<TInput, Failure> onFailure)
-            => (await inputTask.ConfigureAwait(false)).Ensure(condition, onFailure);
+            => (await inputTask.GuardNotNull(condition, onFailure).ConfigureAwait(false)).Ensure(condition, onFailure);
 
         /// <inheritdoc cref="Ensure{TInput}(Result{TInput},Func{TInput,bool},Func{TInput,Failure})" />
         public async Task<Result<TInput>> Ensure(
             Func<TInput, Task<bool>> condition,
             Func<TInput, Failure> onFailure)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, onFailure).ConfigureAwait(false))
                 .Ensure(condition, onFailure)
                 .ConfigureAwait(false);
 
         /// <inheritdoc cref="EnsureOfType{TInput,TTarget}(Result{TInput},Func{TInput,Failure})" />
         public async Task<Result<TTarget>> EnsureOfType<TTarget>(Func<TInput, Failure> onFailure)
             where TTarget : TInput
-            => (await inputTask.ConfigureAwait(false)).EnsureOfType<TInput, TTarget>(onFailure);
+            => (await inputTask.GuardNotNull(onFailure).ConfigureAwait(false)).EnsureOfType<TInput, TTarget>(onFailure);
     }
 
     /// <typeparam name="TInput">Generic type of the input result.</typeparam>
@@ -100,6 +101,7 @@ public static class EnsureExtensions
         /// <returns>A result of the non-nullable type.</returns>
         public Result<TInput> EnsureNotNull(Func<Failure> onFailure)
             => input
+                .GuardNotNull(onFailure)
                 .Ensure(value => value is not null, _ => onFailure())
                 .Map(value => value!);
     }
@@ -108,6 +110,6 @@ public static class EnsureExtensions
     {
         /// <inheritdoc cref="EnsureNotNull{TInput}(Result{TInput},Func{Failure})" />
         public async Task<Result<TInput>> EnsureNotNull(Func<Failure> onFailure)
-            => (await inputTask.ConfigureAwait(false)).EnsureNotNull(onFailure);
+            => (await inputTask.GuardNotNull(onFailure).ConfigureAwait(false)).EnsureNotNull(onFailure);
     }
 }

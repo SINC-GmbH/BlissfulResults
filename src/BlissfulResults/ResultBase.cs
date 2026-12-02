@@ -29,7 +29,12 @@ public abstract class ResultBase
     /// <summary>
     ///     The failures. Empty on the success track, and never empty on the failure track.
     /// </summary>
-    public IReadOnlyList<Failure> Failures => _failures;
+    /// <remarks>
+    ///     A read-only view, not the underlying array: results share their failures with the
+    ///     results derived from them, so a cast back to an array must not be able to change them.
+    /// </remarks>
+    public IReadOnlyList<Failure> Failures
+        => field ??= Array.AsReadOnly(_failures);
 
     /// <summary>
     ///     Whether any failure carries the given error code.
@@ -37,7 +42,7 @@ public abstract class ResultBase
     /// <param name="errorCode">The code to look for.</param>
     /// <returns><c>true</c> when a failure carries it.</returns>
     public bool HasErrorCode(ErrorCode errorCode)
-        => _failures.Any(failure => failure.ErrorCode == errorCode);
+        => _failures.Any(HasCode(errorCode.GuardNotNull()));
 
     /// <summary>
     ///     Whether any failure satisfies the predicate.
@@ -45,7 +50,7 @@ public abstract class ResultBase
     /// <param name="predicate">The predicate.</param>
     /// <returns><c>true</c> when a failure satisfies it.</returns>
     public bool HasFailure(Func<Failure, bool> predicate)
-        => _failures.Any(predicate);
+        => _failures.Any(predicate.GuardNotNull());
 
     /// <summary>
     ///     The first failure carrying the given error code, if any.
@@ -53,7 +58,7 @@ public abstract class ResultBase
     /// <param name="errorCode">The code to look for.</param>
     /// <returns>The failure, or <c>null</c>.</returns>
     public Failure? FindFailure(ErrorCode errorCode)
-        => _failures.FirstOrDefault(failure => failure.ErrorCode == errorCode);
+        => _failures.FirstOrDefault(HasCode(errorCode.GuardNotNull()));
 
     /// <summary>
     ///     The error code of the result as a whole.
@@ -154,4 +159,7 @@ public abstract class ResultBase
             : $"Failure:{Environment.NewLine}{string.Join(Environment.NewLine, _failures.Select(f => f.ToString()))}";
 
     internal Failure[] FailuresArray => _failures;
+
+    private static Func<Failure, bool> HasCode(ErrorCode errorCode)
+        => failure => failure.ErrorCode == errorCode;
 }

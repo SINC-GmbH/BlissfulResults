@@ -17,7 +17,7 @@ public static class MapExtensions
         /// <param name="map">The mapping delegate.</param>
         /// <returns>A result of the target generic type.</returns>
         public Result<TTarget> Map<TTarget>(Func<TInput, TTarget> map)
-            => input.IsFailure
+            => input.GuardNotNull(map).IsFailure
                 ? input.Reshape<TTarget>()
                 : Result.Ok(map(input.Value));
 
@@ -28,7 +28,7 @@ public static class MapExtensions
         /// <param name="map">The mapping delegate yielding the output value.</param>
         /// <returns>A result of the target generic type.</returns>
         public async Task<Result<TTarget>> Map<TTarget>(Func<TInput, Task<TTarget>> map)
-            => input.IsFailure
+            => input.GuardNotNull(map).IsFailure
                 ? input.Reshape<TTarget>()
                 : Result.Ok(await map(input.Value).ConfigureAwait(false));
     }
@@ -37,11 +37,11 @@ public static class MapExtensions
     {
         /// <inheritdoc cref="Map{TInput,TTarget}(Result{TInput},Func{TInput,TTarget})" />
         public async Task<Result<TTarget>> Map<TTarget>(Func<TInput, TTarget> map)
-            => (await inputTask.ConfigureAwait(false)).Map(map);
+            => (await inputTask.GuardNotNull(map).ConfigureAwait(false)).Map(map);
 
         /// <inheritdoc cref="Map{TInput,TTarget}(Result{TInput},Func{TInput,Task{TTarget}})" />
         public async Task<Result<TTarget>> Map<TTarget>(Func<TInput, Task<TTarget>> map)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(map).ConfigureAwait(false))
                 .Map(map)
                 .ConfigureAwait(false);
     }

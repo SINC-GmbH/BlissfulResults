@@ -14,7 +14,7 @@ public static class FlattenExtensions
         /// </summary>
         /// <returns>The inner result.</returns>
         public Result<T> Flatten()
-            => result.IsSuccess
+            => result.GuardNotNull().IsSuccess
                 ? result.Value
                 : result.Reshape<T>();
     }
@@ -28,7 +28,7 @@ public static class FlattenExtensions
         /// </summary>
         /// <returns>The inner result.</returns>
         public async Task<Result<T>> Flatten()
-            => result.IsSuccess
+            => result.GuardNotNull().IsSuccess
                 ? await result.Value.ConfigureAwait(false)
                 : result.Reshape<T>();
     }
@@ -37,14 +37,14 @@ public static class FlattenExtensions
     {
         /// <inheritdoc cref="Flatten{T}(Result{Result{T}})" />
         public async Task<Result<T>> Flatten()
-            => (await resultTask.ConfigureAwait(false)).Flatten();
+            => (await resultTask.GuardNotNull().ConfigureAwait(false)).Flatten();
     }
 
     extension<T>(Task<Result<Task<Result<T>>>> resultTask)
     {
         /// <inheritdoc cref="Flatten{T}(Result{Task{Result{T}}})" />
         public async Task<Result<T>> Flatten()
-            => await (await resultTask.ConfigureAwait(false))
+            => await (await resultTask.GuardNotNull().ConfigureAwait(false))
                 .Flatten()
                 .ConfigureAwait(false);
     }

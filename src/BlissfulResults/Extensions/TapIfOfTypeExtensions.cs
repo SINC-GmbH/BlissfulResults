@@ -21,6 +21,8 @@ public static class TapIfOfTypeExtensions
         public Result<T> TapIfOfType<TTarget>(Func<TTarget, Result> sideEffect)
             where TTarget : T
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure || input.Value is not TTarget value)
             {
                 return input;
@@ -36,6 +38,8 @@ public static class TapIfOfTypeExtensions
         public async Task<Result<T>> TapIfOfType<TTarget>(Func<TTarget, Task<Result>> sideEffect)
             where TTarget : T
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure || input.Value is not TTarget value)
             {
                 return input;
@@ -53,12 +57,12 @@ public static class TapIfOfTypeExtensions
         /// <inheritdoc cref="TapIfOfType{T,TTarget}(Result{T},Func{TTarget,Result})" />
         public async Task<Result<T>> TapIfOfType<TTarget>(Func<TTarget, Result> sideEffect)
             where TTarget : T
-            => (await inputTask.ConfigureAwait(false)).TapIfOfType<T, TTarget>(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).TapIfOfType<T, TTarget>(sideEffect);
 
         /// <inheritdoc cref="TapIfOfType{T,TTarget}(Result{T},Func{TTarget,Result})" />
         public async Task<Result<T>> TapIfOfType<TTarget>(Func<TTarget, Task<Result>> sideEffect)
             where TTarget : T
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .TapIfOfType<T, TTarget>(sideEffect)
                 .ConfigureAwait(false);
     }

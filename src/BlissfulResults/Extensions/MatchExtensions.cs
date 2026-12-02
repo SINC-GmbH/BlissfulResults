@@ -24,7 +24,7 @@ public static class MatchExtensions
         public TOut Match<TOut>(
             Func<TOut> onSuccess,
             Func<IReadOnlyList<Failure>, TOut> onFailure)
-            => input.IsSuccess
+            => input.GuardNotNull(onSuccess, onFailure).IsSuccess
                 ? onSuccess()
                 : onFailure(input.Failures);
 
@@ -38,7 +38,7 @@ public static class MatchExtensions
         public Task<TOut> Match<TOut>(
             Func<Task<TOut>> onSuccess,
             Func<IReadOnlyList<Failure>, Task<TOut>> onFailure)
-            => input.IsSuccess
+            => input.GuardNotNull(onSuccess, onFailure).IsSuccess
                 ? onSuccess()
                 : onFailure(input.Failures);
     }
@@ -49,13 +49,13 @@ public static class MatchExtensions
         public async Task<TOut> Match<TOut>(
             Func<TOut> onSuccess,
             Func<IReadOnlyList<Failure>, TOut> onFailure)
-            => (await inputTask.ConfigureAwait(false)).Match(onSuccess, onFailure);
+            => (await inputTask.GuardNotNull(onSuccess, onFailure).ConfigureAwait(false)).Match(onSuccess, onFailure);
 
         /// <inheritdoc cref="Match{TOut}(Result,Func{Task{TOut}},Func{IReadOnlyList{Failure},Task{TOut}})" />
         public async Task<TOut> Match<TOut>(
             Func<Task<TOut>> onSuccess,
             Func<IReadOnlyList<Failure>, Task<TOut>> onFailure)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(onSuccess, onFailure).ConfigureAwait(false))
                 .Match(onSuccess, onFailure)
                 .ConfigureAwait(false);
     }
@@ -74,7 +74,7 @@ public static class MatchExtensions
         public TOut Match<TOut>(
             Func<T, TOut> onSuccess,
             Func<IReadOnlyList<Failure>, TOut> onFailure)
-            => input.IsSuccess
+            => input.GuardNotNull(onSuccess, onFailure).IsSuccess
                 ? onSuccess(input.Value)
                 : onFailure(input.Failures);
 
@@ -88,7 +88,7 @@ public static class MatchExtensions
         public Task<TOut> Match<TOut>(
             Func<T, Task<TOut>> onSuccess,
             Func<IReadOnlyList<Failure>, Task<TOut>> onFailure)
-            => input.IsSuccess
+            => input.GuardNotNull(onSuccess, onFailure).IsSuccess
                 ? onSuccess(input.Value)
                 : onFailure(input.Failures);
     }
@@ -99,13 +99,13 @@ public static class MatchExtensions
         public async Task<TOut> Match<TOut>(
             Func<T, TOut> onSuccess,
             Func<IReadOnlyList<Failure>, TOut> onFailure)
-            => (await inputTask.ConfigureAwait(false)).Match(onSuccess, onFailure);
+            => (await inputTask.GuardNotNull(onSuccess, onFailure).ConfigureAwait(false)).Match(onSuccess, onFailure);
 
         /// <inheritdoc cref="Match{T,TOut}(Result{T},Func{T,Task{TOut}},Func{IReadOnlyList{Failure},Task{TOut}})" />
         public async Task<TOut> Match<TOut>(
             Func<T, Task<TOut>> onSuccess,
             Func<IReadOnlyList<Failure>, Task<TOut>> onFailure)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(onSuccess, onFailure).ConfigureAwait(false))
                 .Match(onSuccess, onFailure)
                 .ConfigureAwait(false);
     }

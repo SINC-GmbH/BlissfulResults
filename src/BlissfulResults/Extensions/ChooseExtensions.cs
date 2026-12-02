@@ -24,6 +24,8 @@ public static class ChooseExtensions
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -40,6 +42,8 @@ public static class ChooseExtensions
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -56,6 +60,8 @@ public static class ChooseExtensions
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -72,6 +78,8 @@ public static class ChooseExtensions
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -88,6 +96,8 @@ public static class ChooseExtensions
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -104,6 +114,8 @@ public static class ChooseExtensions
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -120,6 +132,8 @@ public static class ChooseExtensions
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -136,6 +150,8 @@ public static class ChooseExtensions
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
         {
+            input.GuardNotNull(condition, ifTrue, ifFalse);
+
             if (input.IsFailure)
             {
                 return input.Reshape<TTarget>();
@@ -154,14 +170,14 @@ public static class ChooseExtensions
             Func<TInput, bool> condition,
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
-            => (await inputTask.ConfigureAwait(false)).Choose(condition, ifTrue, ifFalse);
+            => (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false)).Choose(condition, ifTrue, ifFalse);
 
         /// <inheritdoc cref="Choose{TInput,TTarget}(Result{TInput},Func{TInput,bool},Func{TInput,Result{TTarget}},Func{TInput,Result{TTarget}})" />
         public async Task<Result<TTarget>> Choose<TTarget>(
             Func<TInput, bool> condition,
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -170,7 +186,7 @@ public static class ChooseExtensions
             Func<TInput, bool> condition,
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -179,7 +195,7 @@ public static class ChooseExtensions
             Func<TInput, bool> condition,
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -188,7 +204,7 @@ public static class ChooseExtensions
             Func<TInput, Task<bool>> condition,
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -197,7 +213,7 @@ public static class ChooseExtensions
             Func<TInput, Task<bool>> condition,
             Func<TInput, Result<TTarget>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -206,7 +222,7 @@ public static class ChooseExtensions
             Func<TInput, Task<bool>> condition,
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Result<TTarget>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
 
@@ -215,7 +231,7 @@ public static class ChooseExtensions
             Func<TInput, Task<bool>> condition,
             Func<TInput, Task<Result<TTarget>>> ifTrue,
             Func<TInput, Task<Result<TTarget>>> ifFalse)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(condition, ifTrue, ifFalse).ConfigureAwait(false))
                 .Choose(condition, ifTrue, ifFalse)
                 .ConfigureAwait(false);
     }

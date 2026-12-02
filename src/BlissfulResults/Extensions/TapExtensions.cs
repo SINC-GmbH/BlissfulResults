@@ -18,6 +18,8 @@ public static class TapExtensions
         /// <returns>A result with the same generic parameter.</returns>
         public Result<T> Tap(Func<T, Result> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 return input;
@@ -37,6 +39,8 @@ public static class TapExtensions
         /// <returns>A result with the same generic parameter.</returns>
         public async Task<Result<T>> Tap(Func<T, Task<Result>> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 return input;
@@ -53,11 +57,11 @@ public static class TapExtensions
     {
         /// <inheritdoc cref="Tap{T}(Result{T},Func{T,Result})" />
         public async Task<Result<T>> Tap(Func<T, Result> sideEffect)
-            => (await inputTask.ConfigureAwait(false)).Tap(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).Tap(sideEffect);
 
         /// <inheritdoc cref="Tap{T}(Result{T},Func{T,Task{Result}})" />
         public async Task<Result<T>> Tap(Func<T, Task<Result>> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .Tap(sideEffect)
                 .ConfigureAwait(false);
     }
@@ -73,6 +77,8 @@ public static class TapExtensions
         /// <returns>The forwarded input result, or the side effect's failures.</returns>
         public Result Tap(Func<Result> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 return input;
@@ -92,6 +98,8 @@ public static class TapExtensions
         /// <returns>The forwarded input result, or the side effect's failures.</returns>
         public async Task<Result> Tap(Func<Task<Result>> sideEffect)
         {
+            input.GuardNotNull(sideEffect);
+
             if (input.IsFailure)
             {
                 return input;
@@ -108,11 +116,11 @@ public static class TapExtensions
     {
         /// <inheritdoc cref="Tap(Result,Func{Result})" />
         public async Task<Result> Tap(Func<Result> sideEffect)
-            => (await inputTask.ConfigureAwait(false)).Tap(sideEffect);
+            => (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false)).Tap(sideEffect);
 
         /// <inheritdoc cref="Tap(Result,Func{Task{Result}})" />
         public async Task<Result> Tap(Func<Task<Result>> sideEffect)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(sideEffect).ConfigureAwait(false))
                 .Tap(sideEffect)
                 .ConfigureAwait(false);
     }

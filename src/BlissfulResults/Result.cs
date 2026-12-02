@@ -33,14 +33,14 @@ public sealed class Result : ResultBase
     /// <param name="failure">The failure.</param>
     /// <returns>The result.</returns>
     public static Result Fail(Failure failure)
-        => new([failure]);
+        => new([failure.GuardNotNull()]);
 
     /// <summary>
     ///     A failed result carrying several failures.
     /// </summary>
     /// <param name="failures">The failures. Must not be empty.</param>
     /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty or contains <c>null</c>.</exception>
     public static Result Fail(IEnumerable<Failure> failures)
         => new(Materialize(failures));
 
@@ -51,7 +51,7 @@ public sealed class Result : ResultBase
     /// <param name="failure">The failure.</param>
     /// <returns>The result.</returns>
     public static Result<T> Fail<T>(Failure failure)
-        => Result<T>.Fail([failure]);
+        => Result<T>.Fail([failure.GuardNotNull()]);
 
     /// <summary>
     ///     A failed result of the given value type, carrying several failures.
@@ -59,7 +59,7 @@ public sealed class Result : ResultBase
     /// <typeparam name="T">The value type the result would have carried.</typeparam>
     /// <param name="failures">The failures. Must not be empty.</param>
     /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty or contains <c>null</c>.</exception>
     public static Result<T> Fail<T>(IEnumerable<Failure> failures)
         => Result<T>.Fail(Materialize(failures));
 
@@ -80,7 +80,7 @@ public sealed class Result : ResultBase
     /// <returns>The combined result.</returns>
     public static Result Merge(IEnumerable<Result> results)
     {
-        var failures = results
+        var failures = NoNullElements(results, nameof(results))
             .SelectMany(result => result.FailuresArray)
             .ToArray();
         return failures.Length == 0
@@ -105,7 +105,7 @@ public sealed class Result : ResultBase
     /// <returns>The combined result.</returns>
     public static Result<IReadOnlyList<T>> Merge<T>(IEnumerable<Result<T>> results)
     {
-        var materialized = results.ToArray();
+        var materialized = NoNullElements(results, nameof(results));
         var failures = materialized
             .SelectMany(result => result.FailuresArray)
             .ToArray();
@@ -134,9 +134,20 @@ public sealed class Result : ResultBase
 
     internal static Failure[] Materialize(IEnumerable<Failure> failures)
     {
-        var materialized = failures.ToArray();
+        var materialized = NoNullElements(failures, nameof(failures));
         return materialized.Length > 0
             ? materialized
             : throw new ArgumentException("A failed result must carry at least one failure.", nameof(failures));
+    }
+
+    private static TElement[] NoNullElements<TElement>(IEnumerable<TElement> elements, string parameterName)
+        where TElement : class
+    {
+        var materialized = elements
+            .GuardNotNull(receiverName: parameterName)
+            .ToArray();
+        return materialized.Contains(null)
+            ? throw new ArgumentException("The sequence must not contain null.", parameterName)
+            : materialized;
     }
 }

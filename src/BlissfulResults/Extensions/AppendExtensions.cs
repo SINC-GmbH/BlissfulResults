@@ -18,12 +18,16 @@ public static class AppendExtensions
         /// <param name="function">Produces the second entry of the tuple.</param>
         /// <returns>A result holding a tuple of both values.</returns>
         public Result<(TExisting PassedThrough, TNew Produced)> Append<TNew>(Func<TExisting, TNew> function)
-            => input.Map(value => (value, function(value)));
+            => input
+                .GuardNotNull(function)
+                .Map(value => (value, function(value)));
 
         /// <inheritdoc cref="Append{TExisting,TNew}(Result{TExisting},Func{TExisting,TNew})" />
         public Task<Result<(TExisting PassedThrough, TNew Produced)>> Append<TNew>(
             Func<TExisting, Task<TNew>> function)
-            => input.Map(async value => (value, await function(value).ConfigureAwait(false)));
+            => input
+                .GuardNotNull(function)
+                .Map(async value => (value, await function(value).ConfigureAwait(false)));
 
         /// <summary>
         ///     Appends a value produced by the given may-fail function to the value of a successful input
@@ -35,6 +39,8 @@ public static class AppendExtensions
         /// <returns>A result holding a tuple of both values.</returns>
         public Result<(TExisting PassedThrough, TNew Produced)> Append<TNew>(Func<TExisting, Result<TNew>> function)
         {
+            input.GuardNotNull(function);
+
             if (input.IsFailure)
             {
                 return input.Reshape<(TExisting, TNew)>();
@@ -50,6 +56,8 @@ public static class AppendExtensions
         public async Task<Result<(TExisting PassedThrough, TNew Produced)>> Append<TNew>(
             Func<TExisting, Task<Result<TNew>>> function)
         {
+            input.GuardNotNull(function);
+
             if (input.IsFailure)
             {
                 return input.Reshape<(TExisting, TNew)>();
@@ -66,22 +74,26 @@ public static class AppendExtensions
     {
         /// <inheritdoc cref="Append{TExisting,TNew}(Result{TExisting},Func{TExisting,TNew})" />
         public Task<Result<(TExisting PassedThrough, TNew Produced)>> Append<TNew>(Func<TExisting, TNew> function)
-            => inputTask.Map(value => (value, function(value)));
+            => inputTask
+                .GuardNotNull(function)
+                .Map(value => (value, function(value)));
 
         /// <inheritdoc cref="Append{TExisting,TNew}(Result{TExisting},Func{TExisting,TNew})" />
         public Task<Result<(TExisting PassedThrough, TNew Produced)>> Append<TNew>(
             Func<TExisting, Task<TNew>> function)
-            => inputTask.Map(async value => (value, await function(value).ConfigureAwait(false)));
+            => inputTask
+                .GuardNotNull(function)
+                .Map(async value => (value, await function(value).ConfigureAwait(false)));
 
         /// <inheritdoc cref="Append{TExisting,TNew}(Result{TExisting},Func{TExisting,Result{TNew}})" />
         public async Task<Result<(TExisting PassedThrough, TNew Produced)>> Append<TNew>(
             Func<TExisting, Result<TNew>> function)
-            => (await inputTask.ConfigureAwait(false)).Append(function);
+            => (await inputTask.GuardNotNull(function).ConfigureAwait(false)).Append(function);
 
         /// <inheritdoc cref="Append{TExisting,TNew}(Result{TExisting},Func{TExisting,Result{TNew}})" />
         public async Task<Result<(TExisting PassedThrough, TNew Produced)>> Append<TNew>(
             Func<TExisting, Task<Result<TNew>>> function)
-            => await (await inputTask.ConfigureAwait(false))
+            => await (await inputTask.GuardNotNull(function).ConfigureAwait(false))
                 .Append(function)
                 .ConfigureAwait(false);
     }
