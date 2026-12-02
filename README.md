@@ -4,10 +4,51 @@ _Fluent railway-oriented error handling that focuses on the happy path._
 
 `Result` types for .NET, with an opinionated, **strongly typed failure**.
 
+- Targets `net10.0` (C# 14).
+- **Zero dependencies.**
+
+## Example
+
+**Send the bill for a customer's open order:**
+This is a simplified illustrative example of an algorithm and shows how it directly translates into a railway.
+
+1. Get the customer, fail if there is none, or if the customer is blocked
+2. Get the open order of the customer, fail if the order is empty.
+3. Create the bill (external dependency, can fail).
+4. Above the credit limit, request an approval. This can fail.
+5. Send the bill (external dependency, can fail)
+6. Log that it was sent successfully.
+7. Return the bill number.
+8. If any step failed, log why.
+
+```csharp
+async Task<Result<BillNumber>> SendBill(CustomerId id)
+    => await _customers
+        .Find(id)
+        .EnsureNotNull(() => Failures.UnknownCustomer(id))
+        .Ensure(customer => !customer.IsBlocked, Failures.Blocked)
+        .Bind(customer => _orders.GetOpenOrder(customer.Id))
+        .Ensure(order => order.Lines.Count > 0, Failures.EmptyOrder)
+        .Bind(order => _billings.CreateBill(order))
+        .TapIf(bill => bill.Total > CreditLimit, _approvals.Request)
+        .Tap(_mailer.Send)
+        .Do(bill => _log.Info($"Sent bill {bill.Number}"))
+        .Map(bill => bill.Number)
+        .IfFailed(_log.Warn);
+```
+
+The steps area almost verbatim translated to code, none of them checks for explicitly for success or failure. When a step fails,
+the remaining steps are skipped and its failure travels to the end (with the exception of IfFailed, which peeks teh failure).
+Synchronous and asynchronous steps mix freely: `Find`, `GetOpenOrder`, `Request` and `Send` are asynchronous, the rest not.
+
+## Opinionated Failures
+
 Every failure in this library has the same shape — an error code, a title, a detail, a severity, a
-trace id, an origin — because in practice every consumer needed exactly those. What is genuinely
-specific to one domain goes into a typed slot. There is no open metadata dictionary, no string keys,
-and nothing to mistype.
+trace id, an origin — because in our practical experience, many consumers needed exactly those kind of information.
+Failure data specific to one domain and use-case can be added type-safely with custon generic `FailureProperties`.
+There is no open metadata dictionary, no string keys, and nothing to mistype.
+
+The only way to create a failure is via a provided builder:
 
 ```csharp
 public static readonly ErrorCode OrderNotFound = new("ORD-1042");
@@ -19,43 +60,37 @@ return FailureBuilder
     .BuildResult<Order>();
 ```
 
-- Targets `net10.0` (C# 14).
-- **Zero dependencies.** Nothing but the framework — that is what lets the failure shape live in the
-  same package as the combinators.
+## Comparison with FluentResults
 
-## Why not FluentResults
+This library grew out of a set of extension methods on top of [FluentResults](https://github.com/altmann/FluentResults).
+When designing our own `Result` type, however, we took a critical look at which features we really used and trimmed the others. Most notably,
 
-This library grew out of a set of extension methods on top of FluentResults, and it keeps their
-shape. What it changes:
+- our result type does not have reasons (successes/failures), but only failures. In the success-case we only care about the value `T`
+- we use a stronly typed failure, which makes decoupled error handling much easier as one does not have to look up errors by string in some metadata dictionary, but instead, has type-safe methods / property getters and can rely on the existence of certain data.
+- we disencourage accessing `Value` and nudge the consumer to a railway-oriented style
 
-|                        | FluentResults                                      | BlissfulResults                                     |
-| ---------------------- | -------------------------------------------------- | --------------------------------------------------- |
-| Failure data           | `IError` + `Dictionary<string, object> Metadata`   | one `Failure` with known properties and typed slots |
-| Reasons                | errors _and_ successes, nested, on both tracks     | failures only, on the failure track only            |
-| Peeking                | `ValueOrDefault` on a failed result                | not offered; `Match` instead                        |
-| Async combinators      | mostly missing                                     | the full matrix                                     |
-| Vocabulary             | `Error`, `IsFailed`, `Errors`                      | `Failure`, `IsFailure`, `Failures`                  |
+|                        | FluentResults                                                | BlissfulResults                                                                                               |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Failure data           | `IError` + `Dictionary<string, object> Metadata`             | one `Failure` with known properties and typed slots                                                           |
+| Reasons                | errors _and_ successes, nested; a failure can hold successes | failures only, on the failure track only                                                                      |
+| Equality               | by reference                                                 | by value, so a test can assert against an expected failure                                                    |
+| Origin                 | not recorded                                                 | file, line and assembly captured automatically, plus the trace id                                             |
+| Peeking                | `ValueOrDefault` on a failed result                          | not offered; `Match` instead                                                                                  |
+| Combinators            | `Bind`, `Map`, `Try`, `Merge`; async mostly for `Bind`       | those, and additionally `Ensure`, `Tap`, `Do`, `Choose`, `Append`, `Match`, `IfFailed`, …, all sync and async |
+| `Try` and cancellation | an `OperationCanceledException` becomes a failure            | rethrown                                                                                                      |
 
 ## Mental model
 
 A `Result` / `Result<T>` is on one of two tracks: **success** (carries a value) or **failure**
-(carries at least one `Failure`). There is no third state, and a successful result cannot carry a
-failure — the API cannot express it.
+(carries at least one `Failure`).
 
 Every combinator follows the same contract:
 
 - On a **failed** input, the operation is **skipped** and the failures are forwarded unchanged.
 - On a **successful** input, the operation runs.
-- Failures accumulate only on the failure track. Nothing is carried along the success track, so
-  nothing can be dropped there.
 
 Because of this you rarely branch by hand. You describe the happy path and let failures
 short-circuit.
-
-```csharp
-using BlissfulResults;              // Result, Result<T>, Failure, FailureBuilder
-using BlissfulResults.Extensions;   // the combinators
-```
 
 ## The failure
 
@@ -157,13 +192,13 @@ result is on the wrong track. The operations that only make sense on one track l
 The one exception is the library boundary: every public member throws an `ArgumentNullException`
 when handed a `null` it does not accept, since that is a bug in the calling code, not a failure.
 
-| Member                                          | Throws when               | Safe alternative           |
-| ----------------------------------------------- | ------------------------- | -------------------------- |
-| `result.Value`                                  | the result failed         | `Match`                    |
+| Member                                         | Throws when               | Safe alternative           |
+| ---------------------------------------------- | ------------------------- | -------------------------- |
+| `result.Value`                                 | the result failed         | `Match`                    |
 | `result.Reshape<T>()` on `Result`              | the result succeeded      | `Produce`                  |
 | `result.Reshape<TIn, TOut>()` on `Result<TIn>` | the result succeeded      | `Map`, `Bind`              |
-| the same on `Task<Result<TIn>>`                 | the result succeeded      | `Map`, `Bind`              |
-| `Aggregators.SingleOrDefault(message)`          | several failures disagree | `FirstOrDefault`, `Concat` |
+| the same on `Task<Result<TIn>>`                | the result succeeded      | `Map`, `Bind`              |
+| `Aggregators.SingleOrDefault(message)`         | several failures disagree | `FirstOrDefault`, `Concat` |
 
 `Value` throws with every failure in its message. Re-shaping a generic result names both value
 types, e.g. `result.Reshape<string, int>()`.
@@ -288,15 +323,15 @@ cast and a temporary for every intermediate value — and it is easy to get subt
 
 Mechanical:
 
-| FluentResults                   | BlissfulResults                                     |
-| ------------------------------- | --------------------------------------------------- |
-| `using FluentResults`           | `using BlissfulResults` (+ `.Extensions`)           |
-| `IsFailed`                      | `IsFailure`                                         |
-| `.Errors`                       | `.Failures`                                         |
-| `IError`, `Error`               | `Failure`                                           |
-| `error.Metadata["Title"]`       | `failure.Title`                                     |
-| `ExceptionalError`              | `Failure.Exception` / `FailureBuilder.ForException` |
-| `ValidationError`               | a consumer-defined `IFailureProperty`               |
+| FluentResults             | BlissfulResults                                     |
+| ------------------------- | --------------------------------------------------- |
+| `using FluentResults`     | `using BlissfulResults` (+ `.Extensions`)           |
+| `IsFailed`                | `IsFailure`                                         |
+| `.Errors`                 | `.Failures`                                         |
+| `IError`, `Error`         | `Failure`                                           |
+| `error.Metadata["Title"]` | `failure.Title`                                     |
+| `ExceptionalError`        | `Failure.Exception` / `FailureBuilder.ForException` |
+| `ValidationError`         | a consumer-defined `IFailureProperty`               |
 
 Needs judgement:
 
