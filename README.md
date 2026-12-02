@@ -10,23 +10,23 @@ _Fluent railway-oriented error handling that focuses on the happy path._
 ## Contents
 
 - [Example](#example)
+- [Railway-oriented result model](#railway-oriented-result-model)
 - [Opinionated Failures](#opinionated-failures)
-- [Comparison with FluentResults](#comparison-with-fluentresults)
-- [Mental model](#mental-model)
-- [The failure](#the-failure)
+  - [The `Failure`](#the-failure)
+  - [Extension of the Failure](#extension-of-the-failure)
   - [Reading across a result's failures](#reading-across-a-results-failures)
-  - [The extension point: typed slots](#the-extension-point-typed-slots)
 - [Creating and consuming a result](#creating-and-consuming-a-result)
-  - [The opt-in: `BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow)
-- [The two side-effect families: `Do` vs. `Tap`](#the-two-side-effect-families-do-vs-tap)
+- [The opt-in: `BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow)
 - [Extension reference](#extension-reference)
   - [Guarding & validation](#guarding--validation)
   - [Transforming & producing values](#transforming--producing-values)
   - [Branching & combining](#branching--combining)
+  - [Side effects: `Do` vs. `Tap`](#side-effects-do-vs-tap)
   - [Side effects that cannot fail — `Do` family](#side-effects-that-cannot-fail--do-family)
   - [Side effects that may fail — `Tap` family](#side-effects-that-may-fail--tap-family)
   - [Leaving the rails](#leaving-the-rails)
   - [Failure handling](#failure-handling)
+- [Comparison with FluentResults](#comparison-with-fluentresults)
 - [Migrating from FluentResults](#migrating-from-fluentresults)
 - [License](#license)
 
@@ -64,12 +64,33 @@ The steps area almost verbatim translated to code, none of them checks for expli
 the remaining steps are skipped and its failure travels to the end (with the exception of IfFailed, which peeks teh failure).
 Synchronous and asynchronous steps mix freely: `Find`, `GetOpenOrder`, `Request` and `Send` are asynchronous, the rest not.
 
+## Railway-oriented result model
+
+The library implements the [Railway Oriented Programming](https://fsharpforfunandprofit.com/rop/) approach to error handling.
+A `Result` / `Result<T>` is on one of two tracks: **success** (carries a value) or **failure** (carries at least one `Failure`).
+
+Every extension method follows the same contract:
+
+- On a **failed** input, the operation is **skipped** and the failures are forwarded unchanged.
+- On a **successful** input, the operation runs.
+
+Because of this you rarely branch by hand. You describe the happy path and let failures
+short-circuit.
+
+In contrast to other result implementations, we have eliminated all exceptions from this library, as we strongly beleive that a results library, which offers an
+alternative approach to errors than exceptions, should _not itself produce exceptions_. Hence,
+everything in `BlissfulResults` and `BlissfulResults.Extensions` is safe by design: no member throws because a
+result is on the wrong track.
+
+One notable exception to the rule: `NullreferenceExceptions` caused by consumers passing nulls into our api. If the consuming application does not enable _nullable reference types_ and/or passes nulls deliberately, there is nothing we can do.
+
+However, in the namespace [`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow) there are some opt-in apis that, as the name sais, can throw. We discourage using them as much a s possible.
+
 ## Opinionated Failures
 
-Every failure in this library has the same shape — an error code, a title, a detail, a severity, a
-trace id, an origin — because in our practical experience, many consumers needed exactly those kind of information.
-Failure data specific to one domain and use-case can be added type-safely with custon generic `FailureProperties`.
-There is no open metadata dictionary, no string keys, and nothing to mistype.
+Failures are strongly typed to the `Failure` type (see below). This type comes with a set of properties that appeared useful in all our practical experience. There is no open metadata dictionary, no string keys, and nothing to mistype.
+
+However, we also provide the possibility to enhance the `Failure` by domain/use-case specific type-safe data by implementing the generic `IFailureProperty` interface (more on that below).
 
 The only way to create a failure is via a provided builder:
 
@@ -83,46 +104,16 @@ return FailureBuilder
     .BuildResult<Order>();
 ```
 
-## Comparison with FluentResults
+### The `Failure`
 
-This library grew out of a set of extension methods on top of [FluentResults](https://github.com/altmann/FluentResults).
-When designing our own `Result` type, however, we took a critical look at which features we really used and trimmed the others. Most notably,
-
-- our result type does not have reasons (successes/failures), but only failures. In the success-case we only care about the value `T`
-- we use a stronly typed failure, which makes decoupled error handling much easier as one does not have to look up errors by string in some metadata dictionary, but instead, has type-safe methods / property getters and can rely on the existence of certain data.
-- we disencourage accessing `Value` and nudge the consumer to a railway-oriented style
-
-|                        | FluentResults                                                | BlissfulResults                                                                                               |
-| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| Failure data           | `IError` + `Dictionary<string, object> Metadata`             | one `Failure` with known properties and typed slots                                                           |
-| Reasons                | errors _and_ successes, nested; a failure can hold successes | failures only, on the failure track only                                                                      |
-| Equality               | by reference                                                 | by value, so a test can assert against an expected failure                                                    |
-| Origin                 | not recorded                                                 | file, line and assembly captured automatically, plus the trace id                                             |
-| Peeking                | `ValueOrDefault` on a failed result                          | not offered; `Match` instead                                                                                  |
-| Combinators            | `Bind`, `Map`, `Try`, `Merge`; async mostly for `Bind`       | those, and additionally `Ensure`, `Tap`, `Do`, `Choose`, `Append`, `Match`, `IfFailed`, …, all sync and async |
-| `Try` and cancellation | an `OperationCanceledException` becomes a failure            | rethrown                                                                                                      |
-
-## Mental model
-
-A `Result` / `Result<T>` is on one of two tracks: **success** (carries a value) or **failure**
-(carries at least one `Failure`).
-
-Every combinator follows the same contract:
-
-- On a **failed** input, the operation is **skipped** and the failures are forwarded unchanged.
-- On a **successful** input, the operation runs.
-
-Because of this you rarely branch by hand. You describe the happy path and let failures
-short-circuit.
-
-## The failure
+These are the properties the `Failure` type carries:
 
 ```csharp
 public sealed class Failure
 {
     public ErrorCode ErrorCode        { get; }   // required
     public string  Title              { get; }   // required
-    public string  Detail             { get; }
+    public string? Detail             { get; }
     public FailureSeverity Severity   { get; }   // Unspecified | Low | Normal | High | Critical
     public string? TraceId            { get; }   // from Activity.Current, automatically
     public Exception? Exception       { get; }
@@ -130,16 +121,42 @@ public sealed class Failure
 }
 ```
 
-`ErrorCode` is a small record wrapping the code's string. There is no conversion from `string`, so
-a code cannot be swapped with a title: declare each one once, as a static field, and pass that.
-
+`ErrorCode` is a small record wrapping the code's string.
 `Failure` is immutable and compares by value, so a test can assert against an expected failure.
 `Origin` and `TraceId` are deliberately left out of equality: they record _where_ and _during
 which request_ a failure was made, not _what_ went wrong.
 
+### Extension of the Failure
+
+In order to extend the `Failure` by an additional property, the first step is to define a type for that property which implements the `IFailureProperty`
+interface. Part of the interface implementation is a generic `Value` property (e.g., `string` in the example below), as well as an aggregator
+implementation (since a result can have multiple failures and in order to extract the property, the property has to provide an aggregation logic):
+
+```csharp
+// Example of a custom failure property
+public sealed record SomeCustomProperty(string Value) : IFailureProperty<SomeCustomProperty, string>
+{
+    public static Func<IEnumerable<string>, string?> Aggregator => Aggregators.FirstOrDefault<string>();
+}
+
+// It can be set fluently by the generic `WithProperty` method on the builder
+var failure = FailureBuilder.For(OrderNotFound, "Not found")
+    .WithProperty<SomeCutomProperty, string>(new SomeCustomProperty(id))
+    .BuildFailure();
+
+// It can be extracted using `GetProperty` on the failure, or using the aggregator internally, on the result
+var customProp = failure.GetProperty<SomeCustomProperty, string>();
+var aggregatedCutomProp = result.GetProperty<SomeCustomProperty, string>();
+```
+
+Internally, the type identifies the data point - you cannot have two additional properties _of same type_.
+
+The library already ships a few standard aggregtors in the static class `Aggregators`, like `FirstOrDefault`, `MaxOrDefault` and `Concat` and
+`SingleOrDefault` in the opt-in namespace. [`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow).
+
 ### Reading across a result's failures
 
-A result may carry several failures, so the aggregating reads live on the result:
+A result may carry several failures, so the aggregating reads live on the result (as well as some other convenient methods):
 
 ```csharp
 result.GetErrorCode();          // the single code, ErrorCode.Multiple, or ErrorCode.None
@@ -151,51 +168,38 @@ result.FindFailure(OrderNotFound);
 result.HasFailure(failure => failure.Severity >= FailureSeverity.High);
 ```
 
-### The extension point: typed slots
-
-When a failure has to carry something this library does not model, declare it as a property type
-instead of inventing a metadata key:
-
-```csharp
-public sealed record ObjectIdProperty(string Value) : IFailureProperty<ObjectIdProperty, string>
-{
-    public static Func<IEnumerable<string>, string?> Aggregator => Aggregators.FirstOrDefault<string>();
-}
-
-var failure = FailureBuilder.For(OrderNotFound, "Not found")
-    .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty(id))
-    .BuildFailure();
-
-var objectId = failure.GetProperty<ObjectIdProperty, string>();  // string?
-var acrossAll = result.GetProperty<ObjectIdProperty, string>();  // aggregated over all failures
-```
-
-The type is the slot's identity: two property types are always two slots, and there is no string
-key to mistype or to share by accident. Reading a slot means naming its type. There is no indexer,
-no `TryGetValue`, and no enumeration of the underlying store.
-
-`failure.ToString()` shows a slot under the type name without its `Property` suffix
-(`ObjectId: order-7`); declare `public static string Label => "…";` to show it under another name. `Aggregators` ships `FirstOrDefault`, `MaxOrDefault` and `Concat`; a
-`SingleOrDefault` that throws when several failures disagree is opt-in through
-[`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow).
-
 ## Creating and consuming a result
 
-```csharp
-Result.Ok();                    Result.Ok(value);
-Result.Fail(failure);           Result.Fail<T>(failure);       // and IEnumerable<Failure>
-Result.Try(action, onException);                               // also Func<T>, Func<Task>, Func<Task<T>>
-Result.Merge(first, second);    Result.Merge(results);          // Result<IReadOnlyList<T>> for Result<T>
+There are a few ways to construct a `Result`. We'll indicate a few here, not listing all overloads:
 
-Result<string> fromValue = "value";      // implicit
-Result<string> fromFailure = failure;    // implicit
-Result plain = typedResult.DropValue();   // keeps only the track
+```csharp
+// constructing non-generic result, or a generic result holding value
+Result.Ok();
+Result.Ok(value);
+
+// constructing a result from failure(s)
+Result.Fail(failure);
+Result.Fail(failures);
+Result.Fail<T>(failure);
+Result.Fail<T>(failures);
+
+// static Try method which catches exceptions and produces Results
+// one exception: The `OperationCancelledException` propagates to esure proper cancelling is possible
+Result.Try(action, onException);
+
+// static Merge methods merging several non-generic, or generic results of same type T.
+// produces a success when all results are successes.
+// The value in the generic case is an IReadOnlyList<T> holding all values.
+Result.Merge(first, second);
+Result.Merge(results);
+
+// implicit and explicit conversions
+Result<string> fromValue = "value";
+Result<string> fromFailure = failure;
+Result plain = typedResult.DropValue();
 ```
 
-`Result.Try` turns a thrown exception into the failure `onException` maps it to. An
-`OperationCanceledException` is rethrown instead, since cancellation means stop, not failure.
-
-A failed result has no value to look at, and there is no `ValueOrDefault`. To leave the rails,
+A failed result has no value, and there is no `ValueOrDefault`. To leave the rails,
 `Match` the result: exactly one branch runs, and only the success branch gets the value.
 
 ```csharp
@@ -204,16 +208,13 @@ return result.Match(
     onFailure: failures => Problem(failures));
 ```
 
-That boundary — the controller, the consumer, the top of the handler — is the only place a pipeline
-should end. Everything before it stays inside the combinators and never touches the value directly.
+That boundary — the controller, the consumer, the top of the handler — is the only place a result pipeline
+should end. Everything before it stays inside the extensions and never touches the value directly.
 
-### The opt-in: `BlissfulResults.CanThrow`
+## The opt-in: `BlissfulResults.CanThrow`
 
-Everything in `BlissfulResults` and `BlissfulResults.Extensions` is safe: no member throws because a
-result is on the wrong track. The operations that only make sense on one track live in
+The operations that only make sense on one track live in the _unsafe namespace_
 `BlissfulResults.CanThrow`, so a `using` of it marks the file as one that steps off the safe API.
-The one exception is the library boundary: every public member throws an `ArgumentNullException`
-when handed a `null` it does not accept, since that is a bug in the calling code, not a failure.
 
 | Member                                         | Throws when               | Safe alternative           |
 | ---------------------------------------------- | ------------------------- | -------------------------- |
@@ -222,21 +223,6 @@ when handed a `null` it does not accept, since that is a bug in the calling code
 | `result.Reshape<TIn, TOut>()` on `Result<TIn>` | the result succeeded      | `Map`, `Bind`              |
 | the same on `Task<Result<TIn>>`                | the result succeeded      | `Map`, `Bind`              |
 | `Aggregators.SingleOrDefault(message)`         | several failures disagree | `FirstOrDefault`, `Concat` |
-
-`Value` throws with every failure in its message. Re-shaping a generic result names both value
-types, e.g. `result.Reshape<string, int>()`.
-
-## The two side-effect families: `Do` vs. `Tap`
-
-The single most important distinction in the package.
-
-| Family    | Side effect signature   | Can the side effect fail?    | Effect on the chain                     |
-| --------- | ----------------------- | ---------------------------- | --------------------------------------- |
-| **`Do`**  | `Action` / `Func<Task>` | **No** — returns nothing     | Input is always forwarded untouched     |
-| **`Tap`** | `Func<…, Result>`       | **Yes** — returns a `Result` | Side-effect failure turns the chain red |
-
-Rule of thumb: writing a log line, firing an event, mutating a tracked entity → **`Do`**.
-Persisting, validating, calling something that can reject → **`Tap`**.
 
 ## Extension reference
 
@@ -249,14 +235,15 @@ without `await`. Only the essential shape is shown.
 **`Ensure`** — fails a successful result when its value does not satisfy a condition.
 
 ```csharp
-GetOrder(id).Ensure(order => order.Items.Count > 0, order => Failures.EmptyOrder(order.Id));
+GetOrder(id)
+    .Ensure(order => order.Items.Count > 0, order => Failures.EmptyOrder(order.Id));
 ```
 
 **`EnsureNotNull`** — fails on `null` and **narrows** `T?` to `T`.
 
 ```csharp
-FindCustomer(id)                                  // Result<Customer?>
-    .EnsureNotNull(() => Failures.NotFound(id));  // Result<Customer>
+FindCustomer(id)
+    .EnsureNotNull(() => Failures.NotFound(id));
 ```
 
 **`EnsureOfType<TInput, TTarget>`** — the assertive, type-narrowing counterpart to `TapIfOfType` /
@@ -271,7 +258,7 @@ FindCustomer(id)                                  // Result<Customer?>
 
 ```csharp
 GetAccount(id)
-    .Append(account => account.Withdraw(amount))   // Result<(Account PassedThrough, Receipt Produced)>
+    .Append(account => account.Withdraw(amount))
     .Do(pair => _log.Info($"{pair.Produced} on {pair.PassedThrough.Id}"));
 ```
 
@@ -280,12 +267,13 @@ factory, sync or async. The factory only runs on success.
 
 ### Branching & combining
 
-**`Bind`** — continue with the next may-fail step. **`Choose`** — bind to one of two branches
-depending on a condition. **`Flatten`** — unwrap a nested `Result<Result<T>>`.
+**`Bind`** — forward value to the next may-fail step returning it's value.
+**`Choose`** — bind to one of two branches depending on a condition.
+**`Flatten`** — unwrap a nested `Result<Result<T>>`.
 
 **`FirstSuccessful`** — evaluate links in order and return the first success. Each `Link` /
 `LinkAsync` may carry a continuation condition: a predicate on the failed result deciding whether to
-try the next link.
+try the next link. Returns the result of the last link that ran.
 
 ```csharp
 var result = await new[]
@@ -295,6 +283,13 @@ var result = await new[]
         ContinuationCondition: failed => failed.GetSeverity() < FailureSeverity.High),
 }.FirstSuccessful();
 ```
+
+### Side effects: `Do` vs. `Tap`
+
+| Family    | Side effect signature   | Can the side effect fail?    | Effect on the chain                     |
+| --------- | ----------------------- | ---------------------------- | --------------------------------------- |
+| **`Do`**  | `Action` / `Func<Task>` | **No** — returns nothing     | Input is always forwarded untouched     |
+| **`Tap`** | `Func<…, Result>`       | **Yes** — returns a `Result` | Side-effect failure turns the chain red |
 
 ### Side effects that cannot fail — `Do` family
 
@@ -316,22 +311,42 @@ nothing, for `Result`), `onFailure` gets every failure.
 forwards them unchanged. It returns nothing, so it cannot accidentally swallow or rescue a failure.
 
 ```csharp
-await Process(command).IfFailed(failures => _log.Warn(failures[0].ToString()));
+await Process(command)
+    .IfFailed(failures => _log.Warn(failures[0].ToString()));
 ```
+
+## Comparison with FluentResults
+
+This library grew out of a set of extension methods on top of [FluentResults](https://github.com/altmann/FluentResults).
+When designing our own `Result` type, however, we took a critical look at which features we really used and trimmed the others. Most notably,
+
+- our result type does not have reasons (successes/failures), but only failures. In the success-case we only care about the value `T`
+- we use a stronly typed failure, which makes decoupled error handling much easier as one does not have to look up errors by string in some metadata dictionary, but instead, has type-safe methods / property getters and can rely on the existence of certain data.
+- we disencourage accessing `Value` and nudge the consumer to a railway-oriented style
+
+|                        | FluentResults                                                | BlissfulResults                                                                                               |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Failure data           | `IError` + `Dictionary<string, object> Metadata`             | one `Failure` with known properties and typed slots                                                           |
+| Reasons                | errors _and_ successes, nested; a failure can hold successes | failures only, on the failure track only                                                                      |
+| Equality               | by reference                                                 | by value, so a test can assert against an expected failure                                                    |
+| Origin                 | not recorded                                                 | file, line and assembly captured automatically, plus the trace id                                             |
+| Peeking                | `ValueOrDefault` on a failed result                          | not offered; `Match` instead                                                                                  |
+| Extensions             | `Bind`, `Map`, `Try`, `Merge`; async mostly for `Bind`       | those, and additionally `Ensure`, `Tap`, `Do`, `Choose`, `Append`, `Match`, `IfFailed`, …, all sync and async |
+| `Try` and cancellation | an `OperationCanceledException` becomes a failure            | rethrown                                                                                                      |
 
 ## Migrating from FluentResults
 
 Mechanical:
 
-| FluentResults             | BlissfulResults                                     |
-| ------------------------- | --------------------------------------------------- |
-| `using FluentResults`     | `using BlissfulResults` (+ `.Extensions`)           |
-| `IsFailed`                | `IsFailure`                                         |
-| `.Errors`                 | `.Failures`                                         |
-| `IError`, `Error`         | `Failure`                                           |
-| `error.Metadata["Title"]` | `failure.Title`                                     |
-| `ExceptionalError`        | `Failure.Exception` / `FailureBuilder.ForException` |
-| `ValidationError`         | a consumer-defined `IFailureProperty`               |
+| FluentResults             | BlissfulResults                                      |
+| ------------------------- | ---------------------------------------------------- |
+| `using FluentResults`     | `using BlissfulResults` (+ `.Extensions`)            |
+| `IsFailed`                | `IsFailure`                                          |
+| `.Errors`                 | `.Failures`                                          |
+| `IError`, `Error`         | `Failure`                                            |
+| `error.Metadata["Title"]` | `failure.Title`                                      |
+| `ExceptionalError`        | `Failure.Exception` / `FailureBuilder.WithException` |
+| `ValidationError`         | a consumer-defined `IFailureProperty`                |
 
 Needs judgement:
 
