@@ -116,6 +116,32 @@ public class FailurePropertyTests
     }
 
     [Fact]
+    public void A_result_tells_whether_any_failure_carries_a_slot()
+    {
+        var result = Result.Fail(
+        [
+            FailureBuilder
+                .For(new ErrorCode("ERR-1"), "One")
+                .BuildFailure(),
+            FailureBuilder
+                .For(new ErrorCode("ERR-2"), "Two")
+                .WithProperty<RetryCountProperty, int>(new RetryCountProperty(0))
+                .BuildFailure()
+        ]);
+
+        result
+            .HasProperty<RetryCountProperty, int>()
+            .Should().BeTrue();
+        result
+            .HasProperty<ObjectIdProperty, string>()
+            .Should().BeFalse();
+        Result
+            .Ok()
+            .HasProperty<RetryCountProperty, int>()
+            .Should().BeFalse();
+    }
+
+    [Fact]
     public void The_first_or_default_aggregator_takes_the_first_value_present()
     {
         var result = Result.Fail(

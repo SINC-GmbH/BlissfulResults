@@ -84,6 +84,10 @@ public sealed class Failure : IEquatable<Failure>
     /// <typeparam name="TProperty">The property type identifying the slot.</typeparam>
     /// <typeparam name="TValue">The type of the value in the slot.</typeparam>
     /// <returns>The value, or <c>default</c> when this failure does not carry the slot.</returns>
+    /// <remarks>
+    ///     For a value type, <c>default</c> is indistinguishable from a carried value such as <c>0</c>;
+    ///     use <see cref="HasProperty{TProperty,TValue}" /> to tell them apart.
+    /// </remarks>
     public TValue? GetProperty<TProperty, TValue>()
         where TProperty : IFailureProperty<TProperty, TValue>
         => _properties.TryGetValue(typeof(TProperty), out var slot)

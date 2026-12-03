@@ -148,10 +148,24 @@ public abstract class ResultBase
     /// <typeparam name="TProperty">The property type identifying the slot.</typeparam>
     /// <typeparam name="TValue">The type of the value in the slot.</typeparam>
     /// <returns>The aggregated value, or <c>default</c> when no failure carries the slot.</returns>
+    /// <remarks>
+    ///     For a value type, <c>default</c> is indistinguishable from a carried value such as <c>0</c>;
+    ///     use <see cref="HasProperty{TProperty,TValue}" /> to tell them apart.
+    /// </remarks>
     public TValue? GetProperty<TProperty, TValue>()
         where TProperty : IFailureProperty<TProperty, TValue>
         => TProperty.Aggregator(
             _failures.SelectMany(failure => failure.EnumerateProperty<TProperty, TValue>()));
+
+    /// <summary>
+    ///     Whether any failure carries the given typed slot.
+    /// </summary>
+    /// <typeparam name="TProperty">The property type identifying the slot.</typeparam>
+    /// <typeparam name="TValue">The type of the value in the slot.</typeparam>
+    /// <returns><c>true</c> when at least one failure carries the slot.</returns>
+    public bool HasProperty<TProperty, TValue>()
+        where TProperty : IFailureProperty<TProperty, TValue>
+        => _failures.Any(failure => failure.HasProperty<TProperty, TValue>());
 
     /// <inheritdoc />
     public override string ToString()

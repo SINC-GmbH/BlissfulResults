@@ -141,17 +141,22 @@ public sealed record SomeCustomProperty(string Value) : IFailureProperty<SomeCus
 
 // It can be set fluently by the generic `WithProperty` method on the builder
 var failure = FailureBuilder.For(OrderNotFound, "Not found")
-    .WithProperty<SomeCutomProperty, string>(new SomeCustomProperty(id))
+    .WithProperty<SomeCustomProperty, string>(new SomeCustomProperty(id))
     .BuildFailure();
 
 // It can be extracted using `GetProperty` on the failure, or using the aggregator internally, on the result
 var customProp = failure.GetProperty<SomeCustomProperty, string>();
-var aggregatedCutomProp = result.GetProperty<SomeCustomProperty, string>();
+var aggregatedCustomProp = result.GetProperty<SomeCustomProperty, string>();
+
+// An absent property reads as `default`, which for a value type looks like a real value (e.g. 0).
+// `HasProperty` tells them apart, on the failure or on the result (true if any failure carries it)
+var isPresent = failure.HasProperty<SomeCustomProperty, string>();
+var isPresentOnAny = result.HasProperty<SomeCustomProperty, string>();
 ```
 
 Internally, the type identifies the data point - you cannot have two additional properties _of same type_.
 
-The library already ships a few standard aggregtors in the static class `Aggregators`, like `FirstOrDefault`, `MaxOrDefault` and `Concat` and
+The library already ships a few standard aggregators in the static class `Aggregators`, like `FirstOrDefault`, `MaxOrDefault` and `Concat` and
 `SingleOrDefault` in the opt-in namespace. [`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow).
 
 ### Reading across a result's failures
