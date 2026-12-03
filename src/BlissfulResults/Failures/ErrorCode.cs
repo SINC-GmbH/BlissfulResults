@@ -11,7 +11,7 @@ namespace BlissfulResults;
 ///     There is deliberately no conversion from <see cref="string" />, so a code cannot be mixed up
 ///     with a title or a detail.
 /// </remarks>
-public sealed record ErrorCode
+public record ErrorCode
 {
     /// <summary>
     ///     Creates an error code.
@@ -19,24 +19,34 @@ public sealed record ErrorCode
     /// <param name="value">The code. Must not be empty or whitespace.</param>
     /// <exception cref="ArgumentException">Thrown when <paramref name="value" /> is empty or whitespace.</exception>
     public ErrorCode(string value)
+        : this(value, skipValidation: false)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        Value = value;
     }
 
-    private ErrorCode(string value, bool _)
-        => Value = value;
+    private protected ErrorCode(string value, bool skipValidation)
+    {
+        if (!skipValidation)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        }
+
+        Value = value;
+    }
 
     /// <summary>
     ///     What <see cref="ResultBase.GetErrorCode" /> reports on the success track, where there is no
     ///     failure to take a code from.
     /// </summary>
-    public static ErrorCode None { get; } = new(string.Empty, false);
+    public static ErrorCode None { get; } = new InternalErrorCode(string.Empty);
 
     /// <summary>
     ///     What <see cref="ResultBase.GetErrorCode" /> reports when the failures carry different codes.
     /// </summary>
-    public static ErrorCode Multiple { get; } = new("Multiple error codes present", false);
+    /// <remarks>
+    ///     A code created with the same text is not equal to this one: records only compare equal when
+    ///     their types match, and the type of this one cannot be constructed outside the library.
+    /// </remarks>
+    public static ErrorCode Multiple { get; } = new InternalErrorCode("Multiple error codes present");
 
     /// <summary>
     ///     The code itself.
@@ -47,6 +57,6 @@ public sealed record ErrorCode
     ///     The code itself.
     /// </summary>
     /// <returns><see cref="Value" />.</returns>
-    public override string ToString()
+    public sealed override string ToString()
         => Value;
 }

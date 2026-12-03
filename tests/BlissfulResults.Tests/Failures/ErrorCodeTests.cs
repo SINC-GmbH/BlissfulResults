@@ -31,4 +31,8 @@ public class ErrorCodeTests
     [Fact]
     public void The_sentinels_differ_from_each_other()
         => ErrorCode.None.Should().NotBe(ErrorCode.Multiple);
+
+    [Fact]
+    public void A_code_with_the_same_text_is_not_the_multiple_sentinel()
+        => new ErrorCode(ErrorCode.Multiple.Value).Should().NotBe(ErrorCode.Multiple);
 }

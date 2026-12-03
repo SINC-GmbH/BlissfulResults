@@ -12,7 +12,7 @@ public static class ResultFailures
     /// <summary>
     ///     The error code of the failure produced when <c>FirstSuccessful</c> is handed no links.
     /// </summary>
-    public static ErrorCode NoLinksProvidedErrorCode { get; } = new("BlissfulResults-NoLinksProvided");
+    public static ErrorCode NoLinksProvidedErrorCode { get; } = new InternalErrorCode("BlissfulResults-NoLinksProvided");
 
     internal static Failure NoLinksProvided(FailureOrigin callSite)
         => FailureBuilder
