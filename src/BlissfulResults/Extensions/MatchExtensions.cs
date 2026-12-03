@@ -35,12 +35,13 @@ public static class MatchExtensions
         /// <param name="onSuccess">Runs on the success track.</param>
         /// <param name="onFailure">Runs on the failure track, with every failure.</param>
         /// <returns>Whatever the branch that ran produced.</returns>
-        public Task<TOut> Match<TOut>(
+        public async Task<TOut> Match<TOut>(
             Func<Task<TOut>> onSuccess,
             Func<IReadOnlyList<Failure>, Task<TOut>> onFailure)
-            => input.GuardNotNull(onSuccess, onFailure).IsSuccess
-                ? onSuccess()
-                : onFailure(input.Failures);
+            => await (input.GuardNotNull(onSuccess, onFailure).IsSuccess
+                    ? onSuccess()
+                    : onFailure(input.Failures))
+                .ConfigureAwait(false);
     }
 
     extension(Task<Result> inputTask)
@@ -85,12 +86,13 @@ public static class MatchExtensions
         /// <param name="onSuccess">Runs on the success track, with the value.</param>
         /// <param name="onFailure">Runs on the failure track, with every failure.</param>
         /// <returns>Whatever the branch that ran produced.</returns>
-        public Task<TOut> Match<TOut>(
+        public async Task<TOut> Match<TOut>(
             Func<T, Task<TOut>> onSuccess,
             Func<IReadOnlyList<Failure>, Task<TOut>> onFailure)
-            => input.GuardNotNull(onSuccess, onFailure).IsSuccess
-                ? onSuccess(input.Value)
-                : onFailure(input.Failures);
+            => await (input.GuardNotNull(onSuccess, onFailure).IsSuccess
+                    ? onSuccess(input.Value)
+                    : onFailure(input.Failures))
+                .ConfigureAwait(false);
     }
 
     extension<T>(Task<Result<T>> inputTask)
