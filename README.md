@@ -60,8 +60,8 @@ async Task<Result<BillNumber>> SendBill(CustomerId id)
         .IfFailed(_log.Warn);
 ```
 
-The steps area almost verbatim translated to code, none of them checks for explicitly for success or failure. When a step fails,
-the remaining steps are skipped and its failure travels to the end (with the exception of IfFailed, which peeks teh failure).
+The steps are almost verbatim translated to code, none of them checks explicitly for success or failure. When a step fails,
+the remaining steps are skipped and its failure travels to the end (with the exception of IfFailed, which peeks at the failure).
 Synchronous and asynchronous steps mix freely: `Find`, `GetOpenOrder`, `Request` and `Send` are asynchronous, the rest not.
 
 ## Railway-oriented result model
@@ -77,14 +77,14 @@ Every extension method follows the same contract:
 Because of this you rarely branch by hand. You describe the happy path and let failures
 short-circuit.
 
-In contrast to other result implementations, we have eliminated all exceptions from this library, as we strongly beleive that a results library, which offers an
+In contrast to other result implementations, we have eliminated all exceptions from this library, as we strongly believe that a results library, which offers an
 alternative approach to errors than exceptions, should _not itself produce exceptions_. Hence,
 everything in `BlissfulResults` and `BlissfulResults.Extensions` is safe by design: no member throws because a
 result is on the wrong track.
 
 One notable exception to the rule: `ArgumentNullException`s thrown when consumers pass nulls into our api. If the consuming application does not enable _nullable reference types_ and/or passes nulls deliberately, there is nothing we can do.
 
-However, in the namespace [`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow) there are some opt-in apis that, as the name sais, can throw. We discourage using them as much a s possible.
+However, in the namespace [`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow) there are some opt-in apis that, as the name says, can throw. We discourage using them as much as possible.
 
 ## Opinionated Failures
 
@@ -190,7 +190,7 @@ Result.Fail<T>(failure);
 Result.Fail<T>(failures);
 
 // static Try method which catches exceptions and produces Results
-// one exception: The `OperationCancelledException` propagates to esure proper cancelling is possible
+// one exception: The `OperationCanceledException` propagates to ensure proper cancelling is possible
 Result.Try(action, onException);
 
 // static Merge methods merging several non-generic, or generic results of same type T.
