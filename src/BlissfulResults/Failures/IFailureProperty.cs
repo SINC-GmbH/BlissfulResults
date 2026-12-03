@@ -14,6 +14,12 @@ namespace BlissfulResults;
 ///         differently cased or shared key.
 ///     </para>
 ///     <para>
+///         Two failures carrying the slot are equal when the values are: only <see cref="Value" />
+///         is compared, and a value that is a sequence is compared by its elements, in any order,
+///         and rendered as them, so collection-valued slots need no equality or <c>ToString</c> of
+///         their own.
+///     </para>
+///     <para>
 ///         Implement it as a <c>record</c> wrapping the value:
 ///         <code>
 /// public sealed record ObjectIdProperty(string Value) : IFailureProperty&lt;ObjectIdProperty, string&gt;

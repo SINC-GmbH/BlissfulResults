@@ -48,6 +48,21 @@ public class FailurePropertyTests
         public static Func<IEnumerable<string>, string?> Aggregator => Aggregators.FirstOrDefault<string>();
     }
 
+    private sealed record InvalidFieldsProperty(IReadOnlyCollection<string> Value)
+        : IFailureProperty<InvalidFieldsProperty, IReadOnlyCollection<string>>
+    {
+        public static Func<IEnumerable<IReadOnlyCollection<string>>, IReadOnlyCollection<string>?> Aggregator
+            => Aggregators.Concat<string>();
+    }
+
+    private static Failure WithInvalidFields(params string[] fields)
+        => FailureBuilder
+            .For(new ErrorCode("ERR-1"), "Title")
+            .WithOrigin(FailureOrigin.Unknown)
+            .WithProperty<InvalidFieldsProperty, IReadOnlyCollection<string>>(
+                new InvalidFieldsProperty(fields.ToList()))
+            .BuildFailure();
+
     [Fact]
     public void A_slot_round_trips()
     {
@@ -218,6 +233,47 @@ public class FailurePropertyTests
         one.Should().Be(same);
         one.Should().NotBe(other);
     }
+
+    [Fact]
+    public void A_collection_slot_compares_by_its_content()
+    {
+        var one = WithInvalidFields("Name", "Email");
+        var same = WithInvalidFields("Name", "Email");
+
+        one.Should().Be(same);
+        one
+            .GetHashCode()
+            .Should().Be(same.GetHashCode());
+        one.Should().NotBe(WithInvalidFields("Name"));
+    }
+
+    [Fact]
+    public void A_collection_slot_ignores_the_order_of_its_elements()
+    {
+        var one = WithInvalidFields("Name", "Email");
+        var reordered = WithInvalidFields("Email", "Name");
+
+        one.Should().Be(reordered);
+        one
+            .GetHashCode()
+            .Should().Be(reordered.GetHashCode());
+    }
+
+    [Fact]
+    public void A_collection_slot_counts_duplicates()
+        => WithInvalidFields("Name", "Name", "Email")
+            .Should().NotBe(WithInvalidFields("Name", "Email", "Email"));
+
+    [Fact]
+    public void A_collection_slot_renders_its_elements()
+        => WithInvalidFields("Name", "Email")
+            .ToString()
+            .Should().Be(
+                """
+                ERR-1: Title
+                  Severity: Normal
+                  InvalidFields: [Name, Email]
+                """.ReplaceLineEndings());
 
     [Fact]
     public void Writing_a_slot_twice_keeps_the_last_value()

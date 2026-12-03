@@ -154,8 +154,8 @@ public sealed class FailureBuilder
     {
         _properties[typeof(TProperty)] = new FailurePropertySlot(
             property.GuardNotNull(),
-            TProperty.Label,
-            property.Value?.ToString());
+            property.Value,
+            TProperty.Label);
         return this;
     }
 
