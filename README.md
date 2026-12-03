@@ -82,7 +82,7 @@ alternative approach to errors than exceptions, should _not itself produce excep
 everything in `BlissfulResults` and `BlissfulResults.Extensions` is safe by design: no member throws because a
 result is on the wrong track.
 
-One notable exception to the rule: `NullreferenceExceptions` caused by consumers passing nulls into our api. If the consuming application does not enable _nullable reference types_ and/or passes nulls deliberately, there is nothing we can do.
+One notable exception to the rule: `ArgumentNullException`s thrown when consumers pass nulls into our api. If the consuming application does not enable _nullable reference types_ and/or passes nulls deliberately, there is nothing we can do.
 
 However, in the namespace [`BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow) there are some opt-in apis that, as the name sais, can throw. We discourage using them as much a s possible.
 
@@ -351,7 +351,6 @@ Mechanical:
 | `IError`, `Error`         | `Failure`                                            |
 | `error.Metadata["Title"]` | `failure.Title`                                      |
 | `ExceptionalError`        | `Failure.Exception` / `FailureBuilder.WithException` |
-| `ValidationError`         | a consumer-defined `IFailureProperty`                |
 
 Needs judgement:
 

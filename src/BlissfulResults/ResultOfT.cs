@@ -9,6 +9,13 @@ namespace BlissfulResults;
 ///     There is no way to peek at the value of a failed result. Either the result succeeded and the
 ///     value is there, or it failed and there is nothing to look at. Reading the value directly, which
 ///     throws on the failure track, is opt-in through <c>BlissfulResults.CanThrow</c>.
+///     <para>
+///         <c>Result&lt;Failure&gt;</c>, a result whose value is itself a failure, is legal but
+///         ambiguous: a <see cref="Failure" /> could be meant as the value or as the reason the
+///         result failed. The implicit conversions therefore do not compile for it (CS0457); say
+///         which one is meant with <see cref="Result.Ok{T}(T)" /> or
+///         <see cref="Result.Fail{T}(Failure)" />.
+///     </para>
 /// </remarks>
 public sealed class Result<T> : ResultBase
 {
