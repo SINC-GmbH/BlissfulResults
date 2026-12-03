@@ -119,4 +119,19 @@ public class FailureTests
                 ERR-42: Title
                   Severity: Normal
                 """.ReplaceLineEndings());
+
+    [Fact]
+    public void Renders_the_type_of_a_derived_error_code()
+        => FailureBuilder
+            .For(new OrderErrorCode("ORD-1"), "Title")
+            .WithOrigin(FailureOrigin.Unknown)
+            .BuildFailure()
+            .ToString()
+            .Should().Be(
+                """
+                OrderErrorCode ORD-1: Title
+                  Severity: Normal
+                """.ReplaceLineEndings());
+
+    private sealed record OrderErrorCode(string Code) : ErrorCode(Code);
 }

@@ -35,4 +35,10 @@ public class ErrorCodeTests
     [Fact]
     public void A_code_with_the_same_text_is_not_the_multiple_sentinel()
         => new ErrorCode(ErrorCode.Multiple.Value).Should().NotBe(ErrorCode.Multiple);
+
+    [Fact]
+    public void A_derived_code_differs_from_a_plain_one_with_the_same_text()
+        => new OrderErrorCode("ERR-1").Should().NotBe(new ErrorCode("ERR-1"));
+
+    private sealed record OrderErrorCode(string Code) : ErrorCode(Code);
 }

@@ -146,10 +146,24 @@ public sealed class Failure : IEquatable<Failure>
     /// <summary>
     ///     A multi-line, diagnostic rendering of this failure and everything it carries.
     /// </summary>
+    /// <remarks>
+    ///     A code of a type derived from <see cref="ErrorCode" /> is prefixed with that type's name, as
+    ///     in <c>OrderErrorCode ORD-1: Title</c>: such a code never equals a plain one with the same
+    ///     text, so the rendering must not make them look the same.
+    /// </remarks>
     /// <returns>The rendering.</returns>
     public override string ToString()
     {
         var builder = new StringBuilder();
+        if (ErrorCode.GetType() is var codeType
+            && codeType != typeof(ErrorCode)
+            && codeType != typeof(InternalErrorCode))
+        {
+            builder
+                .Append(codeType.Name)
+                .Append(' ');
+        }
+
         builder
             .Append(ErrorCode)
             .Append(": ")

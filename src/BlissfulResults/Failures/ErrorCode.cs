@@ -10,6 +10,13 @@ namespace BlissfulResults;
 ///     </code>
 ///     There is deliberately no conversion from <see cref="string" />, so a code cannot be mixed up
 ///     with a title or a detail.
+///     <para>
+///         The type is part of a code's identity: a code of a derived type never equals a plain
+///         <see cref="ErrorCode" />, or a code of another derived type, carrying the same text. Derive
+///         a type to namespace codes. Only the text survives serialization, though, so a code read
+///         back from a log or a response is a plain <see cref="ErrorCode" />, and comparing it with a
+///         derived one is always <c>false</c>.
+///     </para>
 /// </remarks>
 public record ErrorCode
 {
