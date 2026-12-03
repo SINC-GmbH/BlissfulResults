@@ -32,7 +32,7 @@ public sealed class FailureBuilder
     private readonly Dictionary<Type, FailurePropertySlot> _properties = [];
     private ErrorCode _errorCode;
     private string _title;
-    private string? _detail;
+    private string? _details;
     private FailureSeverity _severity = FailureSeverity.Normal;
     private string? _traceId;
     private Exception? _exception;
@@ -88,13 +88,13 @@ public sealed class FailureBuilder
     }
 
     /// <summary>
-    ///     Sets the detail.
+    ///     Sets the details.
     /// </summary>
-    /// <param name="detail">The explanation behind the title.</param>
+    /// <param name="details">The explanation behind the title.</param>
     /// <returns>The builder, for further chaining.</returns>
-    public FailureBuilder WithDetails(string detail)
+    public FailureBuilder WithDetails(string details)
     {
-        _detail = detail.GuardNotNull();
+        _details = details.GuardNotNull();
         return this;
     }
 
@@ -167,7 +167,7 @@ public sealed class FailureBuilder
         => new(
             _errorCode,
             _title,
-            _detail,
+            _details,
             _severity,
             _traceId,
             _exception,

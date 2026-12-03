@@ -26,7 +26,7 @@ public class EnsureExtensionTests
 
         result.IsFailure.Should().BeTrue();
         result.Failures
-            .Single().Detail
+            .Single().Details
             .Should().Be($"'{MockResults.Value}' did not pass");
     }
 
@@ -126,7 +126,7 @@ public class EnsureExtensionTests
 
         result.IsFailure.Should().BeTrue();
         result.Failures
-            .Single().Detail
+            .Single().Details
             .Should().Contain("is no cat");
     }
 

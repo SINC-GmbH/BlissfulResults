@@ -113,7 +113,7 @@ public sealed class Failure
 {
     public ErrorCode ErrorCode        { get; }   // required
     public string  Title              { get; }   // required
-    public string? Detail             { get; }
+    public string? Details            { get; }
     public FailureSeverity Severity   { get; }   // Unspecified | Low | Normal | High | Critical
     public string? TraceId            { get; }   // from Activity.Current, automatically
     public Exception? Exception       { get; }
@@ -160,7 +160,7 @@ A result may carry several failures, so the aggregating reads live on the result
 
 ```csharp
 result.GetErrorCode();          // the single code, ErrorCode.Multiple, or ErrorCode.None
-result.GetDetails();            // the single detail, or a bulleted list
+result.GetDetails();            // the details, a bulleted list of several, or null
 result.GetSeverity();           // the worst severity present
 result.GetException();          // the single exception, or an AggregateException
 result.HasErrorCode(OrderNotFound);

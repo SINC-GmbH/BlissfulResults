@@ -82,16 +82,16 @@ public abstract class ResultBase
     }
 
     /// <summary>
-    ///     The detail of the result as a whole.
+    ///     The details of the result as a whole.
     /// </summary>
     /// <returns>
-    ///     The single detail when there is one, a bulleted list when there are several, and an empty
-    ///     string on the success track.
+    ///     The details when only one is present, a bulleted list when there are several, and
+    ///     <c>null</c> when no failure has any, including on the success track.
     /// </returns>
-    public string GetDetails()
+    public string? GetDetails()
     {
         var details = _failures
-            .Select(failure => failure.Detail)
+            .Select(failure => failure.Details)
             .OfType<string>()
             .Where(detail => detail.Length > 0)
             .Distinct()
@@ -99,7 +99,7 @@ public abstract class ResultBase
 
         return details.Length switch
         {
-            0 => string.Empty,
+            0 => null,
             1 => details[0],
             _ => $"""
                   There were multiple failures with the following details:

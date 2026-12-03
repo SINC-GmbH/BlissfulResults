@@ -291,7 +291,7 @@ public class ResultTests
                 """
                 Failure:
                 ERR-1: First broke
-                  Detail: first detail
+                  Details: first detail
                   Severity: Normal
                 ERR-2: Second broke
                   Severity: Critical

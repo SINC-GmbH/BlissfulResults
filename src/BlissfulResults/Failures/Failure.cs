@@ -23,7 +23,7 @@ public sealed class Failure : IEquatable<Failure>
     internal Failure(
         ErrorCode errorCode,
         string title,
-        string? detail,
+        string? details,
         FailureSeverity severity,
         string? traceId,
         Exception? exception,
@@ -32,7 +32,7 @@ public sealed class Failure : IEquatable<Failure>
     {
         ErrorCode = errorCode;
         Title = title;
-        Detail = detail;
+        Details = details;
         Severity = severity;
         TraceId = traceId;
         Exception = exception;
@@ -53,7 +53,7 @@ public sealed class Failure : IEquatable<Failure>
     /// <summary>
     ///     The explanation behind the <see cref="Title" />, if one was given.
     /// </summary>
-    public string? Detail { get; }
+    public string? Details { get; }
 
     /// <summary>
     ///     How badly this failure is meant to be taken. Defaults to <see cref="FailureSeverity.Normal" />.
@@ -122,7 +122,7 @@ public sealed class Failure : IEquatable<Failure>
         => other is not null
             && ErrorCode == other.ErrorCode
             && Title == other.Title
-            && Detail == other.Detail
+            && Details == other.Details
             && Severity == other.Severity
             && ReferenceEquals(Exception, other.Exception)
             && PropertiesEqual(_properties, other._properties);
@@ -133,7 +133,7 @@ public sealed class Failure : IEquatable<Failure>
 
     /// <inheritdoc />
     public override int GetHashCode()
-        => HashCode.Combine(ErrorCode, Title, Detail, Severity);
+        => HashCode.Combine(ErrorCode, Title, Details, Severity);
 
     /// <summary>
     ///     A multi-line, diagnostic rendering of this failure and everything it carries.
@@ -146,7 +146,7 @@ public sealed class Failure : IEquatable<Failure>
             .Append(ErrorCode)
             .Append(": ")
             .AppendLine(Title);
-        AppendLineIfPresent(builder, "Detail", Detail);
+        AppendLineIfPresent(builder, "Details", Details);
         builder
             .Append("  Severity: ")
             .AppendLine(Severity.ToString());

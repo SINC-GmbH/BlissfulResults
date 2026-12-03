@@ -16,7 +16,7 @@ public class FailureBuilderTests
             .BuildFailure();
 
         failure.Title.Should().Be("Second");
-        failure.Detail.Should().Be("Second detail");
+        failure.Details.Should().Be("Second detail");
     }
 
     [Fact]

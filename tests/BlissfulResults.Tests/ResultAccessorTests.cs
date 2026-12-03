@@ -44,7 +44,7 @@ public class ResultAccessorTests
         var result = Result.Fail(TestFailures.SomethingBroke("very specific"));
 
         result
-            .HasFailure(failure => failure.Detail?.Contains("specific") == true)
+            .HasFailure(failure => failure.Details?.Contains("specific") == true)
             .Should().BeTrue();
         result
             .HasFailure(failure => failure.Severity == FailureSeverity.Critical)
@@ -73,30 +73,40 @@ public class ResultAccessorTests
             .Should().Be(ErrorCode.None);
 
     [Fact]
-    public void Get_detail_reports_the_single_detail()
+    public void Get_details_reports_the_single_details()
         => Result
             .Fail(TestFailures.SomethingBroke("the detail"))
             .GetDetails()
             .Should().Be("the detail");
 
     [Fact]
-    public void Get_detail_lists_several_details()
+    public void Get_details_lists_several_details()
     {
-        var detail = Result
+        var details = Result
             .Fail([TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second")])
             .GetDetails();
 
-        detail.Should().Contain("There were multiple failures");
-        detail.Should().Contain("- first");
-        detail.Should().Contain("- second");
+        details.Should().Contain("There were multiple failures");
+        details.Should().Contain("- first");
+        details.Should().Contain("- second");
     }
 
     [Fact]
-    public void Get_detail_of_a_success_is_empty()
+    public void Get_details_of_a_success_is_null()
         => Result
             .Ok()
             .GetDetails()
-            .Should().BeEmpty();
+            .Should().BeNull();
+
+    [Fact]
+    public void Get_details_is_null_when_no_failure_has_any()
+        => Result
+            .Fail(
+                FailureBuilder
+                    .For(new ErrorCode("ERR-1"), "Broke")
+                    .BuildFailure())
+            .GetDetails()
+            .Should().BeNull();
 
     [Fact]
     public void Get_severity_reports_the_worst_failure()

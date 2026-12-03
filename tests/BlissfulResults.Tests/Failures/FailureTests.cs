@@ -19,7 +19,7 @@ public class FailureTests
 
         failure.ErrorCode.Should().Be(new ErrorCode("ERR-42"));
         failure.Title.Should().Be("Title");
-        failure.Detail.Should().Be("Detail");
+        failure.Details.Should().Be("Detail");
         failure.Severity.Should().Be(FailureSeverity.Critical);
         failure.TraceId.Should().Be("trace-1");
         failure.Exception.Should().BeSameAs(exception);
@@ -32,7 +32,7 @@ public class FailureTests
             .For(new ErrorCode("ERR-1"), "Title")
             .BuildFailure();
 
-        failure.Detail.Should().BeNull();
+        failure.Details.Should().BeNull();
         failure.Severity.Should().Be(FailureSeverity.Normal);
         failure.Exception.Should().BeNull();
     }
@@ -100,7 +100,7 @@ public class FailureTests
             .Should().Be(
                 """
                 ERR-42: Title
-                  Detail: Detail
+                  Details: Detail
                   Severity: High
                   TraceId: trace-1
                   Origin: Asm (/src/File.cs:42)

@@ -219,7 +219,7 @@ public class FailurePropertyTests
             .Should().Be(
                 """
                 ERR-42: Title
-                  Detail: Detail
+                  Details: Detail
                   Severity: High
                   TraceId: trace-1
                   Origin: Asm (/src/File.cs:42)
