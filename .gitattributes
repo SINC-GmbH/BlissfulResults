@@ -1,0 +1,8 @@
+# Normalize text files to LF in the repository and in every checkout, Windows included,
+# so line endings never differ between contributors or end up baked into the build.
+* text=auto eol=lf
+
+# Binary files: never touch their line endings and never diff them as text.
+*.png binary
+*.ico binary
+*.snk binary
