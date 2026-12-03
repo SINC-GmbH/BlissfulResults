@@ -2,10 +2,18 @@
 
 _Fluent railway-oriented error handling that focuses on the happy path._
 
-`Result` types for .NET, with an opinionated, **strongly typed failure**.
+`Result` types for .NET, with fluent railway-extensions and an opinionated, **strongly typed failure**.
 
 - Targets `net10.0` (C# 14).
 - **Zero dependencies.**
+
+## Installation
+
+```shell
+dotnet add package BlissfulResults
+```
+
+Then add `using BlissfulResults;` for the result types, and `using BlissfulResults.Extensions;` for the extensions.
 
 ## Contents
 
@@ -17,15 +25,7 @@ _Fluent railway-oriented error handling that focuses on the happy path._
   - [Reading across a result's failures](#reading-across-a-results-failures)
 - [Creating and consuming a result](#creating-and-consuming-a-result)
 - [The opt-in: `BlissfulResults.CanThrow`](#the-opt-in-blissfulresultscanthrow)
-- [Extension reference](#extension-reference)
-  - [Guarding & validation](#guarding--validation)
-  - [Transforming & producing values](#transforming--producing-values)
-  - [Branching & combining](#branching--combining)
-  - [Side effects: `Do` vs. `Tap`](#side-effects-do-vs-tap)
-  - [Side effects that cannot fail — `Do` family](#side-effects-that-cannot-fail--do-family)
-  - [Side effects that may fail — `Tap` family](#side-effects-that-may-fail--tap-family)
-  - [Leaving the rails](#leaving-the-rails)
-  - [Failure handling](#failure-handling)
+- [Composition via Extensions](#composition-via-extensions)
 - [Comparison with FluentResults](#comparison-with-fluentresults)
 - [Migrating from FluentResults](#migrating-from-fluentresults)
 - [License](#license)
@@ -230,96 +230,18 @@ The operations that only make sense on one track live in the _unsafe namespace_
 | the same on `Task<Result<TIn>>`                | the result succeeded      | `Map`, `Bind`              |
 | `Aggregators.SingleOrDefault(message)`         | several failures disagree | `FirstOrDefault`, `Concat` |
 
-## Extension reference
+## Composition via Extensions
 
-Every method has overloads for synchronous and asynchronous receivers (`Result<T>` and
-`Task<Result<T>>`) and for synchronous / asynchronous delegates, so they chain freely with or
-without `await`. Only the essential shape is shown.
+The extensions are the building blocks that handle the composition and chaining of methods, both result-returning and plain ones, allowing for a
+focus on the noise- and boiler-plate-free happy-path of complex application logic flows.
 
-### Guarding & validation
+They cover `BlissfulResults.Extensions` guarding (`Ensure`, `EnsureNotNull`, `EnsureOfType`),
+transforming (`Map`, `Append`, `Produce`), branching (`Bind`, `Choose`, `Flatten`, `FirstSuccessful`),
+side effects that cannot fail (`Do`, `DoIf`, `DoIfOfType`) or may fail (`Tap`, `TapIf`, `TapIfElse`,
+`TapIfOfType`), failure handling (`IfFailed`) and leaving the rails (`Match`).
 
-**`Ensure`** — fails a successful result when its value does not satisfy a condition.
-
-```csharp
-GetOrder(id)
-    .Ensure(order => order.Items.Count > 0, order => Failures.EmptyOrder(order.Id));
-```
-
-**`EnsureNotNull`** — fails on `null` and **narrows** `T?` to `T`.
-
-```csharp
-FindCustomer(id)
-    .EnsureNotNull(() => Failures.NotFound(id));
-```
-
-**`EnsureOfType<TInput, TTarget>`** — the assertive, type-narrowing counterpart to `TapIfOfType` /
-`DoIfOfType`: ensures the value is of `TTarget`, narrows to it, and otherwise fails.
-
-### Transforming & producing values
-
-**`Map`** — convert the value.
-
-**`Append`** — run a function on the value and keep both, as a named tuple
-`(PassedThrough, Produced)`. The function may return a plain value or a `Result`.
-
-```csharp
-GetAccount(id)
-    .Append(account => account.Withdraw(amount))
-    .Do(pair => _log.Info($"{pair.Produced} on {pair.PassedThrough.Id}"));
-```
-
-**`Produce`** — turn a non-generic `Result` into a `Result<T>` by attaching a value from a
-factory, sync or async. The factory only runs on success.
-
-### Branching & combining
-
-**`Bind`** — forward value to the next may-fail step returning it's value.
-**`Choose`** — bind to one of two branches depending on a condition.
-**`Flatten`** — unwrap a nested `Result<Result<T>>`.
-
-**`FirstSuccessful`** — evaluate links in order and return the first success. Each `Link` /
-`LinkAsync` may carry a continuation condition: a predicate on the failed result deciding whether to
-try the next link. Returns the result of the last link that ran.
-
-```csharp
-var result = await new[]
-{
-    new LinkAsync<Token>(() => ReadFromCache(key)),
-    new LinkAsync<Token>(() => FetchFromIdp(key),
-        ContinuationCondition: failed => failed.GetSeverity() < FailureSeverity.High),
-}.FirstSuccessful();
-```
-
-### Side effects: `Do` vs. `Tap`
-
-| Family    | Side effect signature   | Can the side effect fail?    | Effect on the chain                     |
-| --------- | ----------------------- | ---------------------------- | --------------------------------------- |
-| **`Do`**  | `Action` / `Func<Task>` | **No** — returns nothing     | Input is always forwarded untouched     |
-| **`Tap`** | `Func<…, Result>`       | **Yes** — returns a `Result` | Side-effect failure turns the chain red |
-
-### Side effects that cannot fail — `Do` family
-
-`Do`, `DoIf` (only when a condition holds), `DoIfOfType<T, TTarget>` (only when the value is of
-`TTarget`, passed narrowed).
-
-### Side effects that may fail — `Tap` family
-
-`Tap`, `TapIf`, `TapIfElse` (one of two may-fail side effects), `TapIfOfType<T, TTarget>`.
-
-### Leaving the rails
-
-**`Match`** — take the branch that applies and return a plain value: `onSuccess` gets the value (or
-nothing, for `Result`), `onFailure` gets every failure.
-
-### Failure handling
-
-**`IfFailed`** — the mirror of `Do`: runs only on the failure track, receives the failures, and
-forwards them unchanged. It returns nothing, so it cannot accidentally swallow or rescue a failure.
-
-```csharp
-await Process(command)
-    .IfFailed(failures => _log.Warn(failures[0].ToString()));
-```
+Every one of them, with its overloads, behaviour and an example, is documented in the
+[extension reference](https://github.com/SINC-GmbH/BlissfulResults/blob/main/docs/extensions.md).
 
 ## Comparison with FluentResults
 
