@@ -366,4 +366,4 @@ Needs judgement:
 
 ## License
 
-[MIT](LICENSE) © SINC GmbH
+[MIT](https://github.com/SINC-GmbH/BlissfulResults/blob/main/LICENSE) © SINC GmbH
