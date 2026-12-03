@@ -61,8 +61,12 @@ public sealed class Failure : IEquatable<Failure>
     public FailureSeverity Severity { get; }
 
     /// <summary>
-    ///     The id of the activity that was running when the failure was created, if any.
+    ///     The trace id of the activity that was running when the failure was created, if any.
     /// </summary>
+    /// <remarks>
+    ///     The id of the whole trace (<see cref="System.Diagnostics.Activity.RootId" />, the W3C trace
+    ///     id), not the id of the single span, so it can be looked up directly in a tracing backend.
+    /// </remarks>
     public string? TraceId { get; }
 
     /// <summary>

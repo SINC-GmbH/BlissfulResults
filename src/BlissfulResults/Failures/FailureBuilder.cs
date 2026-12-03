@@ -43,7 +43,7 @@ public sealed class FailureBuilder
         _errorCode = errorCode;
         _title = title;
         _origin = origin;
-        _traceId = Activity.Current?.Id;
+        _traceId = Activity.Current?.RootId;
     }
 
     /// <summary>
@@ -110,7 +110,7 @@ public sealed class FailureBuilder
     }
 
     /// <summary>
-    ///     Sets the trace id. Captured from <see cref="Activity.Current" /> by default.
+    ///     Sets the trace id. Captured from the trace of <see cref="Activity.Current" /> by default.
     /// </summary>
     /// <param name="traceId">The id of the activity to attribute the failure to.</param>
     /// <returns>The builder, for further chaining.</returns>

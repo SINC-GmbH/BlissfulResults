@@ -32,15 +32,17 @@ public class FailureBuilderTests
     }
 
     [Fact]
-    public void Captures_the_current_activity_as_the_trace_id()
+    public void Captures_the_trace_id_of_the_current_activity()
     {
-        using var activity = new Activity("test").Start();
+        using var activity = new Activity("test")
+            .SetIdFormat(ActivityIdFormat.W3C)
+            .Start();
 
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .BuildFailure();
 
-        failure.TraceId.Should().Be(activity.Id);
+        failure.TraceId.Should().Be(activity.TraceId.ToHexString());
     }
 
     [Fact]

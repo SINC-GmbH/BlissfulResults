@@ -115,7 +115,7 @@ public sealed class Failure
     public string  Title              { get; }   // required
     public string? Details            { get; }
     public FailureSeverity Severity   { get; }   // Unspecified | Low | Normal | High | Critical
-    public string? TraceId            { get; }   // from Activity.Current, automatically
+    public string? TraceId            { get; }   // trace id of Activity.Current, automatically
     public Exception? Exception       { get; }
     public FailureOrigin Origin       { get; }   // assembly, file, line — automatically
 }
