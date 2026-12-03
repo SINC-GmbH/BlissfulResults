@@ -1,0 +1,55 @@
+name: build-and-publish
+
+# Publishes the BlissfulResults library (src/BlissfulResults) to nuget.org whenever main receives a
+# commit that changes it. The tests run first, so a red main never publishes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/BlissfulResults/**"
+      - "version.json"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for NuGet trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Nerdbank.GitVersioning derives the version from git history
+
+      - uses: dotnet/nbgv@master
+        id: nbgv
+        with:
+          setCommonVars: true
+
+      - run: "echo 'PackageVer: ${{ steps.nbgv.outputs.NuGetPackageVersion }}'"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack src/BlissfulResults --configuration Release --no-build -o .
+
+      - name: NuGet login (OIDC -> temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: EluciusFTW
+
+      - name: Publish
+        run: dotnet nuget push *.nupkg -k ${{ steps.login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate

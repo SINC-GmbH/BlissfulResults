@@ -4,10 +4,10 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <IsPackable>true</IsPackable>
         <PackageId>BlissfulResults</PackageId>
-        <Description>Fluent railway-oriented error handling that focuses on the happy path.
-            Result types for .NET with a strongly typed, opinionated failure: known properties
-            instead of an untyped metadata dictionary, plus a typed extension point.</Description>
+        <Description>Railway-oriented results for .NET with a strongly typed, opinionated failure.</Description>
         <PackageTags>result;railway-oriented;fluent;functional;error-handling</PackageTags>
+        <PackageProjectUrl>https://github.com/SINC-GmbH/BlissfulResults</PackageProjectUrl>
+        <PackageIcon>icon.png</PackageIcon>
     </PropertyGroup>
 
     <ItemGroup>
@@ -16,5 +16,6 @@
 
     <ItemGroup>
         <None Include="../../README.md" Pack="true" PackagePath="/" />
+        <None Include="../../assets/icon.png" Pack="true" PackagePath="/" />
     </ItemGroup>
 </Project>
