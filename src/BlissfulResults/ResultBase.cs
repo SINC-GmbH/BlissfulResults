@@ -175,6 +175,23 @@ public abstract class ResultBase
 
     internal Failure[] FailuresArray => _failures;
 
+    /// <summary>
+    ///     Whether both results carry equal failures, in the same order.
+    /// </summary>
+    private protected bool FailuresEqual(ResultBase other)
+        => _failures.AsSpan().SequenceEqual(other._failures);
+
+    private protected int FailuresHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var failure in _failures)
+        {
+            hash.Add(failure);
+        }
+
+        return hash.ToHashCode();
+    }
+
     private static Func<Failure, bool> HasCode(ErrorCode errorCode)
         => failure => failure.ErrorCode == errorCode;
 }

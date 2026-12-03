@@ -16,8 +16,13 @@ namespace BlissfulResults;
 ///         which one is meant with <see cref="Result.Ok{T}(T)" /> or
 ///         <see cref="Result.Fail{T}(Failure)" />.
 ///     </para>
+///     <para>
+///         Results compare by value: two successes are equal when their values are (by
+///         <see cref="EqualityComparer{T}.Default" />), two failures when they carry equal failures in
+///         the same order.
+///     </para>
 /// </remarks>
-public sealed class Result<T> : ResultBase
+public sealed class Result<T> : ResultBase, IEquatable<Result<T>>
 {
     private readonly T _value;
 
@@ -40,6 +45,26 @@ public sealed class Result<T> : ResultBase
         => IsSuccess
             ? Result.Ok()
             : Result.Fail(FailuresArray);
+
+    /// <summary>
+    ///     Whether this result says the same thing as another one.
+    /// </summary>
+    /// <param name="other">The result to compare with.</param>
+    /// <returns><c>true</c> when both carry equal values, or equal failures in the same order.</returns>
+    public bool Equals(Result<T>? other)
+        => other is not null
+            && FailuresEqual(other)
+            && (IsFailure || EqualityComparer<T>.Default.Equals(_value, other._value));
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+        => obj is Result<T> other && Equals(other);
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+        => IsSuccess
+            ? HashCode.Combine(_value)
+            : FailuresHashCode();
 
     internal Result<TNew> Reshape<TNew>()
         => IsFailure

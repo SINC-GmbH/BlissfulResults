@@ -4,7 +4,11 @@ namespace BlissfulResults;
 ///     The outcome of an operation that has no value to return: success, or one or more
 ///     <see cref="Failure" />s.
 /// </summary>
-public sealed class Result : ResultBase
+/// <remarks>
+///     Results compare by value: two results are equal when they carry equal failures in the same
+///     order, so a test can assert against an expected result.
+/// </remarks>
+public sealed class Result : ResultBase, IEquatable<Result>
 {
     private static readonly Result Success = new([]);
 
@@ -117,6 +121,22 @@ public sealed class Result : ResultBase
                     .ToArray())
             : Result<IReadOnlyList<T>>.Fail(failures);
     }
+
+    /// <summary>
+    ///     Whether this result says the same thing as another one.
+    /// </summary>
+    /// <param name="other">The result to compare with.</param>
+    /// <returns><c>true</c> when both carry equal failures in the same order.</returns>
+    public bool Equals(Result? other)
+        => other is not null && FailuresEqual(other);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+        => obj is Result other && Equals(other);
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+        => FailuresHashCode();
 
     internal Result<T> Reshape<T>()
         => IsFailure

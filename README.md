@@ -123,6 +123,7 @@ public sealed class Failure
 
 `ErrorCode` is a small record wrapping the code's string.
 `Failure` is immutable and compares by value, so a test can assert against an expected failure.
+`Result` and `Result<T>` compare by value too: equal values, or equal failures in the same order.
 `Origin` and `TraceId` are deliberately left out of equality: they record _where_ and _during
 which request_ a failure was made, not _what_ went wrong.
 
