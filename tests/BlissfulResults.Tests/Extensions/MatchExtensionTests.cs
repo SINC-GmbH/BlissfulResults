@@ -102,6 +102,27 @@ public class MatchExtensionTests
         (await matched).Should().Be(MockResults.Value);
     }
 
+    [Fact]
+    public async Task A_branch_that_throws_synchronously_faults_the_task_rather_than_the_call()
+    {
+        Task<string> Throwing() => throw new InvalidOperationException("boom");
+        Task<string> Throws(IReadOnlyList<Failure> _) => throw new InvalidOperationException("boom");
+
+        var plain = MockResults
+            .ThatWorked()
+            .Match(Throwing, DescribeAsync);
+        var generic = MockResults
+            .GenericSomethingBroke()
+            .Match(Task.FromResult, Throws);
+
+        await plain
+            .Awaiting(task => task)
+            .Should().ThrowAsync<InvalidOperationException>();
+        await generic
+            .Awaiting(task => task)
+            .Should().ThrowAsync<InvalidOperationException>();
+    }
+
     private static string Describe(IReadOnlyList<Failure> failures)
         => $"failed: {string.Join(", ", failures.Select(failure => failure.ErrorCode))}";
 

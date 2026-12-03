@@ -101,10 +101,11 @@ public abstract class ResultBase
         {
             0 => null,
             1 => details[0],
-            _ => $"""
-                  There were multiple failures with the following details:
-                  {string.Join(Environment.NewLine, details.Select(detail => $"   - {detail}"))}
-                  """
+            _ => string.Join(
+                Environment.NewLine,
+                details
+                    .Select(detail => $"   - {detail}")
+                    .Prepend("There were multiple failures with the following details:"))
         };
     }
 

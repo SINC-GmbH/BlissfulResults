@@ -92,6 +92,17 @@ public class ResultAccessorTests
     }
 
     [Fact]
+    public void Get_details_breaks_every_line_with_the_platform_line_ending()
+        => Result
+            .Fail([TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second")])
+            .GetDetails()
+            .Should().Be(string.Join(
+                Environment.NewLine,
+                "There were multiple failures with the following details:",
+                "   - first",
+                "   - second"));
+
+    [Fact]
     public void Get_details_of_a_success_is_null()
         => Result
             .Ok()
