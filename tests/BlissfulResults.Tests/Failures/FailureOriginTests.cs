@@ -23,6 +23,35 @@ public class FailureOriginTests
             .Should().Be("/src/File.cs:42");
 
     [Fact]
+    public void The_default_origin_behaves_like_unknown()
+    {
+        var origin = default(FailureOrigin);
+
+        origin.AssemblyName.Should().BeEmpty();
+        origin.FilePath.Should().BeEmpty();
+        origin
+            .ToString()
+            .Should().BeEmpty();
+        origin.Should().Be(FailureOrigin.Unknown);
+        origin
+            .GetHashCode()
+            .Should().Be(FailureOrigin.Unknown.GetHashCode());
+    }
+
+    [Fact]
+    public void A_failure_with_the_default_origin_renders()
+        => FailureBuilder
+            .For(new ErrorCode("ERR-1"), "Title")
+            .WithOrigin(default)
+            .BuildFailure()
+            .ToString()
+            .Should().Be(
+                """
+                ERR-1: Title
+                  Severity: Normal
+                """.ReplaceLineEndings());
+
+    [Fact]
     public void Capture_without_an_assembly_yields_an_empty_name()
         => FailureOrigin
             .Capture(null).AssemblyName

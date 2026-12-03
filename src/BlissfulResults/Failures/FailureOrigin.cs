@@ -10,21 +10,35 @@ namespace BlissfulResults;
 /// <param name="FilePath">The source file that created the failure.</param>
 /// <param name="LineNumber">The line in <paramref name="FilePath" /> that created the failure.</param>
 /// <remarks>
-///     Captured automatically by <see cref="FailureBuilder" /> from the caller's compile-time
-///     information, so a failure can always be traced back to the line that produced it without
-///     anyone having to write that line number down.
+///     <para>
+///         Captured automatically by <see cref="FailureBuilder" /> from the caller's compile-time
+///         information, so a failure can always be traced back to the line that produced it without
+///         anyone having to write that line number down.
+///     </para>
+///     <para>
+///         <c>default(FailureOrigin)</c> behaves exactly like <see cref="Unknown" />: its strings
+///         read as empty, it renders the same, and the two are equal.
+///     </para>
 /// </remarks>
 public readonly record struct FailureOrigin(string AssemblyName, string FilePath, int LineNumber)
 {
     /// <summary>
     ///     The assembly that created the failure.
     /// </summary>
-    public string AssemblyName { get; init; } = AssemblyName.GuardNotNull();
+    public string AssemblyName
+    {
+        get => field ?? string.Empty;
+        init => field = value.GuardNotNull();
+    } = AssemblyName.GuardNotNull();
 
     /// <summary>
     ///     The source file that created the failure.
     /// </summary>
-    public string FilePath { get; init; } = FilePath.GuardNotNull();
+    public string FilePath
+    {
+        get => field ?? string.Empty;
+        init => field = value.GuardNotNull();
+    } = FilePath.GuardNotNull();
 
     /// <summary>
     ///     An origin that could not be determined.
@@ -46,6 +60,17 @@ public readonly record struct FailureOrigin(string AssemblyName, string FilePath
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
         => new(callingAssembly?.GetName().Name ?? string.Empty, filePath.GuardNotNull(), lineNumber);
+
+    /// <inheritdoc />
+    /// <remarks>Compares through the properties, so <c>default</c> equals <see cref="Unknown" />.</remarks>
+    public bool Equals(FailureOrigin other)
+        => AssemblyName == other.AssemblyName
+            && FilePath == other.FilePath
+            && LineNumber == other.LineNumber;
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+        => HashCode.Combine(AssemblyName, FilePath, LineNumber);
 
     /// <inheritdoc />
     public override string ToString()
