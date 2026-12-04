@@ -15,12 +15,20 @@ public class ErrorCodeTests
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public void Rejects_an_empty_value(string value)
-    {
-        var creating = () => new ErrorCode(value);
+    public void Accepts_an_empty_value(string value)
+        => new ErrorCode(value).Value.Should().Be(value);
 
-        creating.Should().Throw<ArgumentException>();
+    [Fact]
+    public void Rejects_null()
+    {
+        var creating = () => new ErrorCode(null!);
+
+        creating.Should().Throw<ArgumentNullException>();
     }
+
+    [Fact]
+    public void An_empty_code_is_not_the_none_sentinel()
+        => new ErrorCode(string.Empty).Should().NotBe(ErrorCode.None);
 
     [Fact]
     public void Renders_as_its_value()

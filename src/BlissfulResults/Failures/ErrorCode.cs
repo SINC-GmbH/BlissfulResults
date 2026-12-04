@@ -23,22 +23,9 @@ public record ErrorCode
     /// <summary>
     ///     Creates an error code.
     /// </summary>
-    /// <param name="value">The code. Must not be empty or whitespace.</param>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="value" /> is empty or whitespace.</exception>
+    /// <param name="value">The code. Any text is accepted, an empty one included.</param>
     public ErrorCode(string value)
-        : this(value, skipValidation: false)
-    {
-    }
-
-    private protected ErrorCode(string value, bool skipValidation)
-    {
-        if (!skipValidation)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        }
-
-        Value = value;
-    }
+        => Value = value.GuardNotNull();
 
     /// <summary>
     ///     What <see cref="ResultBase.GetErrorCode" /> reports on the success track, where there is no
