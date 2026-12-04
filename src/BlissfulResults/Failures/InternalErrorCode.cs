@@ -11,7 +11,7 @@ namespace BlissfulResults;
 internal sealed record InternalErrorCode : ErrorCode
 {
     internal InternalErrorCode(string value)
-        : base(value, skipValidation: true)
+        : base(value)
     {
     }
 }
