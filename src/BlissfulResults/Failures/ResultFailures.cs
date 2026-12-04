@@ -24,5 +24,5 @@ public static class ResultFailures
             .WithDetails("FirstSuccessful was called with an empty sequence of links, so there was nothing to try.")
             .WithOrigin(callSite)
             .WithSeverity(FailureSeverity.High)
-            .BuildFailure();
+            .Build();
 }

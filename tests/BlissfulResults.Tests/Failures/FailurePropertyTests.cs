@@ -61,7 +61,7 @@ public class FailurePropertyTests
             .WithOrigin(FailureOrigin.Unknown)
             .WithProperty<InvalidFieldsProperty, IReadOnlyCollection<string>>(
                 new InvalidFieldsProperty(fields.ToList()))
-            .BuildFailure();
+            .Build();
 
     [Fact]
     public void A_slot_round_trips()
@@ -69,7 +69,7 @@ public class FailurePropertyTests
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("order-7"))
-            .BuildFailure();
+            .Build();
 
         failure
             .GetProperty<ObjectIdProperty, string>()
@@ -84,7 +84,7 @@ public class FailurePropertyTests
     {
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
 
         failure
             .GetProperty<ObjectIdProperty, string>()
@@ -103,7 +103,7 @@ public class FailurePropertyTests
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(3))
-            .BuildFailure();
+            .Build();
 
         failure
             .GetProperty<RetryCountProperty, int>()
@@ -118,11 +118,11 @@ public class FailurePropertyTests
             FailureBuilder
                 .For(new ErrorCode("ERR-1"), "One")
                 .WithProperty<RetryCountProperty, int>(new RetryCountProperty(2))
-                .BuildFailure(),
+                .Build(),
             FailureBuilder
                 .For(new ErrorCode("ERR-2"), "Two")
                 .WithProperty<RetryCountProperty, int>(new RetryCountProperty(5))
-                .BuildFailure()
+                .Build()
         ]);
 
         result
@@ -137,11 +137,11 @@ public class FailurePropertyTests
         [
             FailureBuilder
                 .For(new ErrorCode("ERR-1"), "One")
-                .BuildFailure(),
+                .Build(),
             FailureBuilder
                 .For(new ErrorCode("ERR-2"), "Two")
                 .WithProperty<RetryCountProperty, int>(new RetryCountProperty(0))
-                .BuildFailure()
+                .Build()
         ]);
 
         result
@@ -163,11 +163,11 @@ public class FailurePropertyTests
         [
             FailureBuilder
                 .For(new ErrorCode("ERR-1"), "One")
-                .BuildFailure(),
+                .Build(),
             FailureBuilder
                 .For(new ErrorCode("ERR-2"), "Two")
                 .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("second"))
-                .BuildFailure()
+                .Build()
         ]);
 
         result
@@ -183,11 +183,11 @@ public class FailurePropertyTests
             FailureBuilder
                 .For(new ErrorCode("ERR-1"), "One")
                 .WithProperty<UniqueTenantProperty, string>(new UniqueTenantProperty("a"))
-                .BuildFailure(),
+                .Build(),
             FailureBuilder
                 .For(new ErrorCode("ERR-2"), "Two")
                 .WithProperty<UniqueTenantProperty, string>(new UniqueTenantProperty("b"))
-                .BuildFailure()
+                .Build()
         ]);
 
         var reading = () => result.GetProperty<UniqueTenantProperty, string>();
@@ -204,7 +204,7 @@ public class FailurePropertyTests
             .WithOrigin(FailureOrigin.Unknown)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("order-7"))
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(3))
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -220,15 +220,15 @@ public class FailurePropertyTests
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
-            .BuildFailure();
+            .Build();
         var same = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
-            .BuildFailure();
+            .Build();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("b"))
-            .BuildFailure();
+            .Build();
 
         one.Should().Be(same);
         one.Should().NotBe(other);
@@ -281,7 +281,7 @@ public class FailurePropertyTests
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("first"))
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("second"))
-            .BuildFailure()
+            .Build()
             .GetProperty<ObjectIdProperty, string>()
             .Should().Be("second");
 
@@ -296,7 +296,7 @@ public class FailurePropertyTests
             .WithException(new InvalidOperationException("boom"))
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("order-7"))
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(3))
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -317,7 +317,7 @@ public class FailurePropertyTests
             .WithOrigin(FailureOrigin.Unknown)
             .WithProperty<NoteProperty, string?>(new NoteProperty(null))
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("order-7"))
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -334,12 +334,12 @@ public class FailurePropertyTests
                     .For(new ErrorCode("ERR-1"), "One")
                     .WithOrigin(FailureOrigin.Unknown)
                     .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
-                    .BuildFailure(),
+                    .Build(),
                 FailureBuilder
                     .For(new ErrorCode("ERR-2"), "Two")
                     .WithOrigin(FailureOrigin.Unknown)
                     .WithProperty<RetryCountProperty, int>(new RetryCountProperty(5))
-                    .BuildFailure(),
+                    .Build(),
             ])
             .ToString()
             .Should().Be(
@@ -359,10 +359,10 @@ public class FailurePropertyTests
         var with = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
-            .BuildFailure();
+            .Build();
         var without = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
 
         with.Should().NotBe(without);
         without.Should().NotBe(with);
@@ -374,11 +374,11 @@ public class FailurePropertyTests
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
-            .BuildFailure();
+            .Build();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
-            .BuildFailure();
+            .Build();
 
         one.Should().NotBe(other);
     }
@@ -390,12 +390,12 @@ public class FailurePropertyTests
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
-            .BuildFailure();
+            .Build();
         var same = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("a"))
-            .BuildFailure();
+            .Build();
 
         one.Should().Be(same);
         one
@@ -409,15 +409,15 @@ public class FailurePropertyTests
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
-            .BuildFailure();
+            .Build();
         var same = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(1))
-            .BuildFailure();
+            .Build();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(2))
-            .BuildFailure();
+            .Build();
 
         one.Should().Be(same);
         one.Should().NotBe(other);
@@ -430,7 +430,7 @@ public class FailurePropertyTests
             .WithOrigin(FailureOrigin.Unknown)
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("order-7"))
             .WithProperty<Region, string>(new Region("north"))
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -446,7 +446,7 @@ public class FailurePropertyTests
             .For(new ErrorCode("ERR-1"), "Title")
             .WithOrigin(FailureOrigin.Unknown)
             .WithProperty<CustomerNumberProperty, string>(new CustomerNumberProperty("c-42"))
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -462,7 +462,7 @@ public class FailurePropertyTests
             .For(new ErrorCode("ERR-1"), "Title")
             .WithProperty<Region, string>(new Region("north"))
             .WithProperty<RegionProperty, string>(new RegionProperty("south"))
-            .BuildFailure();
+            .Build();
 
         failure
             .GetProperty<Region, string>()

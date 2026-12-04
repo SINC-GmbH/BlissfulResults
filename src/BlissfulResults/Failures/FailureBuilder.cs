@@ -163,7 +163,7 @@ public sealed class FailureBuilder
     ///     Builds the failure.
     /// </summary>
     /// <returns>The failure.</returns>
-    public Failure BuildFailure()
+    public Failure Build()
         => new(
             _errorCode,
             _title,
@@ -179,7 +179,7 @@ public sealed class FailureBuilder
     /// </summary>
     /// <returns>The failed result.</returns>
     public Result BuildResult()
-        => Result.Fail(BuildFailure());
+        => Result.Fail(Build());
 
     /// <summary>
     ///     Builds the failure and wraps it in a failed result of the given value type.
@@ -187,5 +187,5 @@ public sealed class FailureBuilder
     /// <typeparam name="T">The value type the result would have carried.</typeparam>
     /// <returns>The failed result.</returns>
     public Result<T> BuildResult<T>()
-        => Result.Fail<T>(BuildFailure());
+        => Result.Fail<T>(Build());
 }

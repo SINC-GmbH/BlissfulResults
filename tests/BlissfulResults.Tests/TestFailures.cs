@@ -15,19 +15,19 @@ internal static class TestFailures
         => FailureBuilder
             .For(BrokeCode, "Something broke")
             .WithDetails(detail)
-            .BuildFailure();
+            .Build();
 
     internal static Failure SideEffectBroke(string detail = "the side effect broke")
         => FailureBuilder
             .For(SideEffectCode, "Side effect broke")
             .WithDetails(detail)
-            .BuildFailure();
+            .Build();
 
     internal static Failure SomethingElseBroke(string detail = "something else broke")
         => FailureBuilder
             .For(OtherCode, "Something else broke")
             .WithDetails(detail)
-            .BuildFailure();
+            .Build();
 }
 
 /// <summary>

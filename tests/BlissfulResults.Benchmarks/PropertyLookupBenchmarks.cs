@@ -43,7 +43,7 @@ public class PropertyLookupBenchmarks
         .WithProperty<OrderIdProperty, string>(new OrderIdProperty("order-7"))
         .WithProperty<AttemptsProperty, int>(new AttemptsProperty(3))
         .WithProperty<RemarkProperty, string>(new RemarkProperty("late"))
-        .BuildFailure();
+        .Build();
 
     private interface IKeyed<TSelf>
         where TSelf : IKeyed<TSelf>

@@ -467,5 +467,5 @@ Result<Config> config = Result.Try(
     exception => FailureBuilder
         .For(Failures.InvalidConfig, "The configuration could not be read")
         .WithException(exception)
-        .BuildFailure());
+        .Build());
 ```
