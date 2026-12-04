@@ -41,12 +41,16 @@ with repetitive glue code and obscure the business logic when orchestrating resu
 In this process, we realized that we _don't need_ all the features of the result type from _FluentResults_ (e.g., success reasons) and also, we
 wanted control over its release cycle.
 
+More importantly, FluentResults itself has some pitfalls. For example, accessing the `Value` property of a result requires the consumer to make
+sure it is a success beforehand, otherwise it throws, which is a bit ironic for a results library. We did not want any such implicit burden to be
+carried by the developer and strictly banished all possibly throwing code to an [unsafe namespace](#the-opt-in-blissfulresultscanthrow). Apart
+from rejecting `null` arguments, nothing else in the library throws.
+
 On the other hand, we _did want_ to deliver some developer guidance on writing failures so that they have a uniform shape
 across our entire platform, which FluentResults does not provide.
 
-Hence _BlissfulResults_: a simplified result type with an opinionated, yet extensible failure type, and lots of combinators to compose
-business logic pipelines to your heart's desire. And, unlike most result libraries, it [does not throw](#railway-oriented-result-model)
-when a result is on the wrong track. For a point-by-point comparison, see [Comparison with FluentResults](#comparison-with-fluentresults).
+Hence _BlissfulResults_: a simplified, safe result type with an opinionated, yet extensible failure type, and lots of combinators to compose
+business logic pipelines to your heart's desire.
 
 ### Example
 
@@ -240,11 +244,11 @@ There are a few ways to construct a `Result`. We'll indicate a few here, not lis
 Result.Ok();
 Result.Ok(value);
 
-// constructing a result from failure(s)
+// constructing a result from one or more failures
 Result.Fail(failure);
-Result.Fail(failures);
+Result.Fail(first, second, third);
 Result.Fail<T>(failure);
-Result.Fail<T>(failures);
+Result.Fail<T>(first, second);
 
 // static Try method which catches exceptions and produces Results
 // one exception: The `OperationCanceledException` propagates to ensure proper cancelling is possible
@@ -279,13 +283,15 @@ should end. Everything before it stays inside the extensions and never touches t
 The operations that only make sense on one track live in the _unsafe namespace_
 `BlissfulResults.CanThrow`, so a `using` of it marks the file as one that steps off the safe API.
 
-| Member                                         | Throws when               | Safe alternative           |
-| ---------------------------------------------- | ------------------------- | -------------------------- |
-| `result.Value`                                 | the result failed         | `Match`                    |
-| `result.Reshape<T>()` on `Result`              | the result succeeded      | `Produce`                  |
-| `result.Reshape<TIn, TOut>()` on `Result<TIn>` | the result succeeded      | `Map`, `Bind`              |
-| the same on `Task<Result<TIn>>`                | the result succeeded      | `Map`, `Bind`              |
-| `Aggregators.SingleOrDefault(message)`         | several failures disagree | `FirstOrDefault`, `Concat` |
+| Member                                         | Throws when               | Safe alternative              |
+| ---------------------------------------------- | ------------------------- | ----------------------------- |
+| `result.Value`                                 | the result failed         | `Match`                       |
+| `result.Reshape<T>()` on `Result`              | the result succeeded      | `Produce`                     |
+| `result.Reshape<TIn, TOut>()` on `Result<TIn>` | the result succeeded      | `Map`, `Bind`                 |
+| the same on `Task<Result<TIn>>`                | the result succeeded      | `Map`, `Bind`                 |
+| `Aggregators.SingleOrDefault(message)`         | several failures disagree | `FirstOrDefault`, `Concat`    |
+| `Result.Fail(failures)` from a collection      | the collection is empty   | provide head, tail explicitly |
+| `Result.Fail<T>(failures)` from a collection   | the collection is empty   | provide head, tail explicitly |
 
 ## Composition via Extensions
 
