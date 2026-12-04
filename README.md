@@ -81,7 +81,8 @@ The steps are almost verbatim translated to code, none of them checks explicitly
 the remaining steps are skipped and its failure travels to the end (with the exception of IfFailed, which peeks at the failure).
 Synchronous and asynchronous steps mix freely: `Find`, `GetOpenOrder`, `Request` and `Send` are asynchronous, the rest not.
 
-The failures in the pipeline are plain factory methods that use the [failure builder](#opinionated-failures):
+The failures in the pipeline are plain factory methods
+that use the [failure builder](#opinionated-failures):
 
 ```csharp
 static class Failures
@@ -94,14 +95,14 @@ static class Failures
             .For(UnknownCustomerCode, "Unknown customer")
             .WithDetails($"No customer exists with id {id}.")
             .WithSeverity(FailureSeverity.Low)
-            .BuildFailure();
+            .Build();
 
     public static Failure Blocked(Customer customer)
         => FailureBuilder
             .For(BlockedCode, "Customer is blocked")
             .WithDetails($"Customer {customer.Id} is blocked and cannot be billed.")
             .WithSeverity(FailureSeverity.Normal)
-            .BuildFailure();
+            .Build();
 }
 ```
 
@@ -140,11 +141,12 @@ The only way to create a failure is via a provided builder:
 ```csharp
 public static readonly ErrorCode OrderNotFound = new("ORD-1042");
 
-return FailureBuilder
-    .For(OrderNotFound, "Order not found")
-    .WithDetails($"No order exists with id {orderId}.")
-    .WithSeverity(FailureSeverity.Low)
-    .BuildResult<Order>();
+public static Failure OrderNotFound(OrderId id)
+    => FailureBuilder
+        .For(OrderNotFound, "Order not found")
+        .WithDetails($"No order exists with id {id.Value}.")
+        .WithSeverity(FailureSeverity.Low)
+        .Build();
 ```
 
 ### The `Failure`
@@ -170,6 +172,18 @@ public sealed class Failure
 `Origin` and `TraceId` are deliberately left out of equality: they record _where_ and _during
 which request_ a failure was made, not _what_ went wrong.
 
+`ToString()` renders a failure with everything it carries, for logs and diagnostics. For the failure built above it gives:
+
+```text
+ORD-1042: Order not found
+  Details: No order exists with id 4711.
+  Severity: Low
+  Origin: Orders (/src/Orders/OrderService.cs:57)
+```
+
+Properties that are not set (here `TraceId` and `Exception`) are left out, and [custom properties](#extension-of-the-failure) are
+listed under their label. A failed result's `ToString()` lists all of its failures this way.
+
 ### Extension of the Failure
 
 In order to extend the `Failure` by an additional property, the first step is to define a type for that property which implements the `IFailureProperty`
@@ -186,7 +200,7 @@ public sealed record SomeCustomProperty(string Value) : IFailureProperty<SomeCus
 // It can be set fluently by the generic `WithProperty` method on the builder
 var failure = FailureBuilder.For(OrderNotFound, "Not found")
     .WithProperty<SomeCustomProperty, string>(new SomeCustomProperty(id))
-    .BuildFailure();
+    .Build();
 
 // It can be extracted using `GetProperty` on the failure, or using the aggregator internally, on the result
 var customProp = failure.GetProperty<SomeCustomProperty, string>();
