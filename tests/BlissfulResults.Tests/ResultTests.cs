@@ -30,7 +30,7 @@ public class ResultTests
     }
 
     [Fact]
-    public void A_failed_result_cannot_be_built_without_a_failure()
+    public void A_failed_result_cannot_be_built_from_an_empty_collection()
     {
         var failing = () => Result.Fail([]);
 
@@ -40,11 +40,26 @@ public class ResultTests
     }
 
     [Fact]
-    public void A_generic_failed_result_cannot_be_built_without_a_failure()
+    public void A_generic_failed_result_cannot_be_built_from_an_empty_collection()
     {
         var failing = () => Result.Fail<string>([]);
 
         failing.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void A_failed_result_carries_every_listed_failure_in_order()
+        => Result
+            .Fail(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke())
+            .Failures
+            .Should().Equal(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke());
+
+    [Fact]
+    public void A_failed_result_rejects_a_null_among_the_listed_failures()
+    {
+        var failing = () => Result.Fail(TestFailures.SomethingBroke(), (Failure)null!);
+
+        failing.Should().Throw<ArgumentNullException>();
     }
 
     [Fact]
@@ -274,7 +289,7 @@ public class ResultTests
     [Fact]
     public void A_failure_renders_each_of_its_failures()
         => Result
-            .Fail([
+            .Fail(
                 FailureBuilder
                     .For(new ErrorCode("ERR-1"), "First broke")
                     .WithDetails("first detail")
@@ -284,8 +299,7 @@ public class ResultTests
                     .For(new ErrorCode("ERR-2"), "Second broke")
                     .WithOrigin(FailureOrigin.Unknown)
                     .WithSeverity(FailureSeverity.Critical)
-                    .Build(),
-            ])
+                    .Build())
             .ToString()
             .Should().Be(
                 """

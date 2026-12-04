@@ -63,6 +63,34 @@ public static class CanThrowExtensions
             => (await inputTask.GuardNotNull().ConfigureAwait(false)).Reshape<TTarget>();
     }
 
+    extension(Result)
+    {
+        /// <summary>
+        ///     A failed result carrying the failures of a collection.
+        /// </summary>
+        /// <param name="failures">The failures. Must not be empty.</param>
+        /// <returns>The result.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="failures" /> is empty or contains <c>null</c>. List the
+        ///     failures as arguments instead to have the compiler rule out the empty case.
+        /// </exception>
+        public static Result Fail(IEnumerable<Failure> failures)
+            => Result.FromFailures(Result.Materialize(failures));
+
+        /// <summary>
+        ///     A failed result of the given value type, carrying the failures of a collection.
+        /// </summary>
+        /// <typeparam name="T">The value type the result would have carried.</typeparam>
+        /// <param name="failures">The failures. Must not be empty.</param>
+        /// <returns>The result.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="failures" /> is empty or contains <c>null</c>. List the
+        ///     failures as arguments instead to have the compiler rule out the empty case.
+        /// </exception>
+        public static Result<T> Fail<T>(IEnumerable<Failure> failures)
+            => Result<T>.Fail(Result.Materialize(failures));
+    }
+
     extension(Aggregators)
     {
         /// <summary>

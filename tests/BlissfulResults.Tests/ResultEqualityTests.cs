@@ -30,8 +30,8 @@ public class ResultEqualityTests
     [Fact]
     public void The_order_of_the_failures_counts()
         => Result
-            .Fail([TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke()])
-            .Should().NotBe(Result.Fail([TestFailures.SomethingElseBroke(), TestFailures.SomethingBroke()]));
+            .Fail(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke())
+            .Should().NotBe(Result.Fail(TestFailures.SomethingElseBroke(), TestFailures.SomethingBroke()));
 
     [Fact]
     public void Generic_successes_compare_by_value()

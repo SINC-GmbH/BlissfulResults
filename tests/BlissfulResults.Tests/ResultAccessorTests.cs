@@ -28,7 +28,7 @@ public class ResultAccessorTests
     [Fact]
     public void Find_failure_returns_the_matching_failure()
     {
-        var result = Result.Fail([TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke()]);
+        var result = Result.Fail(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke());
 
         result
             .FindFailure(TestFailures.OtherCode)
@@ -61,7 +61,7 @@ public class ResultAccessorTests
     [Fact]
     public void Get_error_code_reports_the_sentinel_when_the_failures_disagree()
         => Result
-            .Fail([TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke()])
+            .Fail(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke())
             .GetErrorCode()
             .Should().Be(ErrorCode.Multiple);
 
@@ -83,7 +83,7 @@ public class ResultAccessorTests
     public void Get_details_lists_several_details()
     {
         var details = Result
-            .Fail([TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second")])
+            .Fail(TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second"))
             .GetDetails();
 
         details.Should().Contain("There were multiple failures");
@@ -94,7 +94,7 @@ public class ResultAccessorTests
     [Fact]
     public void Get_details_breaks_every_line_with_the_platform_line_ending()
         => Result
-            .Fail([TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second")])
+            .Fail(TestFailures.SomethingBroke("first"), TestFailures.SomethingElseBroke("second"))
             .GetDetails()
             .Should().Be(string.Join(
                 Environment.NewLine,
@@ -123,7 +123,6 @@ public class ResultAccessorTests
     public void Get_severity_reports_the_worst_failure()
     {
         var result = Result.Fail(
-        [
             FailureBuilder
                 .For(new ErrorCode("ERR-1"), "One")
                 .WithSeverity(FailureSeverity.Low)
@@ -131,8 +130,7 @@ public class ResultAccessorTests
             FailureBuilder
                 .For(new ErrorCode("ERR-2"), "Two")
                 .WithSeverity(FailureSeverity.High)
-                .Build()
-        ]);
+                .Build());
 
         result
             .GetSeverity()
@@ -165,7 +163,6 @@ public class ResultAccessorTests
     public void Get_exception_aggregates_several_exceptions()
     {
         var result = Result.Fail(
-        [
             FailureBuilder
                 .For(new ErrorCode("ERR-500"), "Something threw")
                 .WithException(new InvalidOperationException("one"))
@@ -173,8 +170,7 @@ public class ResultAccessorTests
             FailureBuilder
                 .For(new ErrorCode("ERR-500"), "Something threw")
                 .WithException(new InvalidOperationException("two"))
-                .Build()
-        ]);
+                .Build());
 
         result
             .GetException()
