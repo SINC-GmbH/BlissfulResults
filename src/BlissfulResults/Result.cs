@@ -32,40 +32,23 @@ public sealed class Result : ResultBase, IEquatable<Result>
         => Result<T>.Ok(value);
 
     /// <summary>
-    ///     A failed result.
+    ///     A failed result carrying one or more failures.
     /// </summary>
-    /// <param name="failure">The failure.</param>
+    /// <param name="first">The first failure.</param>
+    /// <param name="remaining">Any further failures.</param>
     /// <returns>The result.</returns>
-    public static Result Fail(Failure failure)
-        => new([failure.GuardNotNull()]);
+    public static Result Fail(Failure first, params ReadOnlySpan<Failure> remaining)
+        => new(Collect(first, remaining));
 
     /// <summary>
-    ///     A failed result carrying several failures.
-    /// </summary>
-    /// <param name="failures">The failures. Must not be empty.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty or contains <c>null</c>.</exception>
-    public static Result Fail(IEnumerable<Failure> failures)
-        => new(Materialize(failures));
-
-    /// <summary>
-    ///     A failed result of the given value type.
+    ///     A failed result of the given value type, carrying one or more failures.
     /// </summary>
     /// <typeparam name="T">The value type the result would have carried.</typeparam>
-    /// <param name="failure">The failure.</param>
+    /// <param name="first">The first failure.</param>
+    /// <param name="remaining">Any further failures.</param>
     /// <returns>The result.</returns>
-    public static Result<T> Fail<T>(Failure failure)
-        => Result<T>.Fail([failure.GuardNotNull()]);
-
-    /// <summary>
-    ///     A failed result of the given value type, carrying several failures.
-    /// </summary>
-    /// <typeparam name="T">The value type the result would have carried.</typeparam>
-    /// <param name="failures">The failures. Must not be empty.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="failures" /> is empty or contains <c>null</c>.</exception>
-    public static Result<T> Fail<T>(IEnumerable<Failure> failures)
-        => Result<T>.Fail(Materialize(failures));
+    public static Result<T> Fail<T>(Failure first, params ReadOnlySpan<Failure> remaining)
+        => Result<T>.Fail(Collect(first, remaining));
 
     /// <summary>
     ///     Combines several results: successful when all of them are, and carrying every failure
@@ -152,12 +135,27 @@ public sealed class Result : ResultBase, IEquatable<Result>
     public static implicit operator Result(Failure failure)
         => Fail(failure);
 
+    internal static Result FromFailures(Failure[] failures)
+        => new(failures);
+
     internal static Failure[] Materialize(IEnumerable<Failure> failures)
     {
         var materialized = NoNullElements(failures, nameof(failures));
         return materialized.Length > 0
             ? materialized
             : throw new ArgumentException("A failed result must carry at least one failure.", nameof(failures));
+    }
+
+    private static Failure[] Collect(Failure first, ReadOnlySpan<Failure> remaining)
+    {
+        var failures = new Failure[remaining.Length + 1];
+        failures[0] = first.GuardNotNull();
+        for (var index = 0; index < remaining.Length; index++)
+        {
+            failures[index + 1] = remaining[index].GuardNotNull(nameof(remaining));
+        }
+
+        return failures;
     }
 
     private static TElement[] NoNullElements<TElement>(IEnumerable<TElement> elements, string parameterName)
@@ -167,7 +165,7 @@ public sealed class Result : ResultBase, IEquatable<Result>
             .GuardNotNull(receiverName: parameterName)
             .ToArray();
         return materialized.Contains(null)
-            ? throw new ArgumentException("The sequence must not contain null.", parameterName)
+            ? throw new ArgumentNullException(parameterName, "The sequence must not contain null.")
             : materialized;
     }
 }

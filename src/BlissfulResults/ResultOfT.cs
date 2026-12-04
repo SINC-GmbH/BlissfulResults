@@ -14,7 +14,7 @@ namespace BlissfulResults;
 ///         ambiguous: a <see cref="Failure" /> could be meant as the value or as the reason the
 ///         result failed. The implicit conversions therefore do not compile for it (CS0457); say
 ///         which one is meant with <see cref="Result.Ok{T}(T)" /> or
-///         <see cref="Result.Fail{T}(Failure)" />.
+///         <see cref="Result.Fail{T}(Failure, ReadOnlySpan{Failure})" />.
 ///     </para>
 ///     <para>
 ///         Results compare by value: two successes are equal when their values are (by
@@ -44,7 +44,7 @@ public sealed class Result<T> : ResultBase, IEquatable<Result<T>>
     public Result DropValue()
         => IsSuccess
             ? Result.Ok()
-            : Result.Fail(FailuresArray);
+            : Result.FromFailures(FailuresArray);
 
     /// <summary>
     ///     Whether this result says the same thing as another one.

@@ -39,7 +39,7 @@ public static class FirstSuccessfulExtensions
                 links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail<T>,
+                Result<T>.Fail,
                 CallSite(filePath, lineNumber));
     }
 
@@ -53,7 +53,7 @@ public static class FirstSuccessfulExtensions
                 links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail,
+                Result.FromFailures,
                 CallSite(filePath, lineNumber));
     }
 
@@ -67,7 +67,7 @@ public static class FirstSuccessfulExtensions
                 links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail<T>,
+                Result<T>.Fail,
                 CallSite(filePath, lineNumber));
     }
 
@@ -81,7 +81,7 @@ public static class FirstSuccessfulExtensions
                 links.GuardNotNull(filePath),
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
-                Result.Fail,
+                Result.FromFailures,
                 CallSite(filePath, lineNumber));
     }
 
@@ -92,7 +92,7 @@ public static class FirstSuccessfulExtensions
         IEnumerable<TLink> links,
         Func<TLink, TResult> attempt,
         Func<TLink, Func<TResult, bool>?> continuationCondition,
-        Func<IEnumerable<Failure>, TResult> fail,
+        Func<Failure[], TResult> fail,
         FailureOrigin callSite)
         where TResult : ResultBase
     {
@@ -116,7 +116,7 @@ public static class FirstSuccessfulExtensions
 
         return fail(
             collected.Count > 0
-                ? collected
+                ? collected.ToArray()
                 : [ResultFailures.NoLinksProvided(callSite)]);
     }
 
@@ -124,7 +124,7 @@ public static class FirstSuccessfulExtensions
         IEnumerable<TLink> links,
         Func<TLink, Task<TResult>> attempt,
         Func<TLink, Func<TResult, bool>?> continuationCondition,
-        Func<IEnumerable<Failure>, TResult> fail,
+        Func<Failure[], TResult> fail,
         FailureOrigin callSite)
         where TResult : ResultBase
     {
@@ -148,7 +148,7 @@ public static class FirstSuccessfulExtensions
 
         return fail(
             collected.Count > 0
-                ? collected
+                ? collected.ToArray()
                 : [ResultFailures.NoLinksProvided(callSite)]);
     }
 }

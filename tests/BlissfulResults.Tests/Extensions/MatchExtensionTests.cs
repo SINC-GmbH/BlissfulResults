@@ -18,7 +18,7 @@ public class MatchExtensionTests
     [Fact]
     public void Takes_the_failure_branch_of_a_failed_result_with_every_failure()
         => Result
-            .Fail([TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke()])
+            .Fail(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke())
             .Match(() => "ok", Describe)
             .Should().Be("failed: TEST-1, TEST-3");
 
