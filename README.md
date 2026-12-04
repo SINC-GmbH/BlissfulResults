@@ -17,7 +17,8 @@ Then add `using BlissfulResults;` for the result types, and `using BlissfulResul
 
 ## Contents
 
-- [Example](#example)
+- [Why another result library?](#why-another-result-library)
+  - [Example](#example)
 - [Railway-oriented result model](#railway-oriented-result-model)
 - [Opinionated Failures](#opinionated-failures)
   - [The `Failure`](#the-failure)
@@ -30,10 +31,26 @@ Then add `using BlissfulResults;` for the result types, and `using BlissfulResul
 - [Migrating from FluentResults](#migrating-from-fluentresults)
 - [License](#license)
 
-## Example
+## Why another result library?
 
-**Send the bill for a customer's open order:**
-This is a simplified illustrative example of an algorithm and shows how it directly translates into a railway.
+Actually, we never set out to write one. We used [FluentResults](https://github.com/altmann/FluentResults) for several years in a large project. It
+works fine, but the library does not offer much in terms of composing the results, apart from `map` and `bind`. In order not to clutter the codebase
+with repetitive glue code and obscure the business logic when orchestrating result-returning functions, we developed
+[extensions](#composition-via-extensions), which allow us to focus on the actual logic and not on the failure track.
+
+In this process, we realized that we _don't need_ all the features of the result type from _FluentResults_ (e.g., success reasons) and also, we
+wanted control over its release cycle.
+
+On the other hand, we _did want_ to deliver some developer guidance on writing failures so that they have a uniform shape
+across our entire platform, which FluentResults does not provide.
+
+Hence _BlissfulResults_: a simplified result type with an opinionated, yet extensible failure type, and lots of combinators to compose
+business logic pipelines to your heart's desire. And, unlike most result libraries, it [does not throw](#railway-oriented-result-model)
+when a result is on the wrong track. For a point-by-point comparison, see [Comparison with FluentResults](#comparison-with-fluentresults).
+
+### Example
+
+Let us illustrate the claims above with a fictional example of **sending the bill for a customer's open order:**
 
 1. Get the customer, fail if there is none, or if the customer is blocked
 2. Get the open order of the customer, fail if the order is empty.
@@ -63,6 +80,32 @@ async Task<Result<BillNumber>> SendBill(CustomerId id)
 The steps are almost verbatim translated to code, none of them checks explicitly for success or failure. When a step fails,
 the remaining steps are skipped and its failure travels to the end (with the exception of IfFailed, which peeks at the failure).
 Synchronous and asynchronous steps mix freely: `Find`, `GetOpenOrder`, `Request` and `Send` are asynchronous, the rest not.
+
+The failures in the pipeline are plain factory methods that use the [failure builder](#opinionated-failures):
+
+```csharp
+static class Failures
+{
+    public static readonly ErrorCode UnknownCustomerCode = new("CUS-0001");
+    public static readonly ErrorCode BlockedCode = new("CUS-0002");
+
+    public static Failure UnknownCustomer(CustomerId id)
+        => FailureBuilder
+            .For(UnknownCustomerCode, "Unknown customer")
+            .WithDetails($"No customer exists with id {id}.")
+            .WithSeverity(FailureSeverity.Low)
+            .BuildFailure();
+
+    public static Failure Blocked(Customer customer)
+        => FailureBuilder
+            .For(BlockedCode, "Customer is blocked")
+            .WithDetails($"Customer {customer.Id} is blocked and cannot be billed.")
+            .WithSeverity(FailureSeverity.Normal)
+            .BuildFailure();
+}
+```
+
+`Blocked` takes the value that failed the check, so `Ensure` can be handed the method group directly.
 
 ## Railway-oriented result model
 
