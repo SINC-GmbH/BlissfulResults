@@ -152,7 +152,7 @@ public class ResultTests
             thrown => FailureBuilder
                 .For(new ErrorCode("ERR-500"), "Something threw")
                 .WithException(thrown)
-                .BuildFailure());
+                .Build());
 
         result.IsFailure.Should().BeTrue();
         result.Failures
@@ -279,12 +279,12 @@ public class ResultTests
                     .For(new ErrorCode("ERR-1"), "First broke")
                     .WithDetails("first detail")
                     .WithOrigin(FailureOrigin.Unknown)
-                    .BuildFailure(),
+                    .Build(),
                 FailureBuilder
                     .For(new ErrorCode("ERR-2"), "Second broke")
                     .WithOrigin(FailureOrigin.Unknown)
                     .WithSeverity(FailureSeverity.Critical)
-                    .BuildFailure(),
+                    .Build(),
             ])
             .ToString()
             .Should().Be(

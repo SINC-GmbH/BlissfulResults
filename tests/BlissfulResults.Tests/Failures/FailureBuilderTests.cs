@@ -13,7 +13,7 @@ public class FailureBuilderTests
             .WithTitle("Second")
             .WithDetails("First detail")
             .WithDetails("Second detail")
-            .BuildFailure();
+            .Build();
 
         failure.Title.Should().Be("Second");
         failure.Details.Should().Be("Second detail");
@@ -24,7 +24,7 @@ public class FailureBuilderTests
     {
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
 
         failure.Origin.AssemblyName.Should().Be(typeof(FailureBuilderTests).Assembly.GetName().Name);
         failure.Origin.FilePath.Should().EndWith("FailureBuilderTests.cs");
@@ -40,7 +40,7 @@ public class FailureBuilderTests
 
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
 
         failure.TraceId.Should().Be(activity.TraceId.ToHexString());
     }

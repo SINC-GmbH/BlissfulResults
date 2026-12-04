@@ -43,7 +43,7 @@ public class FailureOriginTests
         => FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithOrigin(default)
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """

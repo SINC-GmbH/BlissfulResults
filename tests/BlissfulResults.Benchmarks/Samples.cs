@@ -17,7 +17,7 @@ internal static class Samples
     public static Blissful.Failure BlissfulFailure()
         => FailureBuilder
             .For(BlissfulErrorCode, Title)
-            .BuildFailure();
+            .Build();
 
     public static Fluent.Error FluentError()
         => new Fluent.Error(Title).WithMetadata("ErrorCode", ErrorCode);

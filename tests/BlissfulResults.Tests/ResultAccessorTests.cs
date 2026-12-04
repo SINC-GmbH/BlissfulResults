@@ -115,7 +115,7 @@ public class ResultAccessorTests
             .Fail(
                 FailureBuilder
                     .For(new ErrorCode("ERR-1"), "Broke")
-                    .BuildFailure())
+                    .Build())
             .GetDetails()
             .Should().BeNull();
 
@@ -127,11 +127,11 @@ public class ResultAccessorTests
             FailureBuilder
                 .For(new ErrorCode("ERR-1"), "One")
                 .WithSeverity(FailureSeverity.Low)
-                .BuildFailure(),
+                .Build(),
             FailureBuilder
                 .For(new ErrorCode("ERR-2"), "Two")
                 .WithSeverity(FailureSeverity.High)
-                .BuildFailure()
+                .Build()
         ]);
 
         result
@@ -154,7 +154,7 @@ public class ResultAccessorTests
             FailureBuilder
                 .For(new ErrorCode("ERR-500"), "Something threw")
                 .WithException(exception)
-                .BuildFailure());
+                .Build());
 
         result
             .GetException()
@@ -169,11 +169,11 @@ public class ResultAccessorTests
             FailureBuilder
                 .For(new ErrorCode("ERR-500"), "Something threw")
                 .WithException(new InvalidOperationException("one"))
-                .BuildFailure(),
+                .Build(),
             FailureBuilder
                 .For(new ErrorCode("ERR-500"), "Something threw")
                 .WithException(new InvalidOperationException("two"))
-                .BuildFailure()
+                .Build()
         ]);
 
         result

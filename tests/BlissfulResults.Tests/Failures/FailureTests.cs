@@ -15,7 +15,7 @@ public class FailureTests
             .WithSeverity(FailureSeverity.Critical)
             .WithTraceId("trace-1")
             .WithException(exception)
-            .BuildFailure();
+            .Build();
 
         failure.ErrorCode.Should().Be(new ErrorCode("ERR-42"));
         failure.Title.Should().Be("Title");
@@ -30,7 +30,7 @@ public class FailureTests
     {
         var failure = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
 
         failure.Details.Should().BeNull();
         failure.Severity.Should().Be(FailureSeverity.Normal);
@@ -43,11 +43,11 @@ public class FailureTests
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithDetails("Detail")
-            .BuildFailure();
+            .Build();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithDetails("Detail")
-            .BuildFailure();
+            .Build();
 
         one.Should().Be(other);
         one
@@ -60,11 +60,11 @@ public class FailureTests
     {
         var expected = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
         var duringARequest = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithTraceId("trace-1")
-            .BuildFailure();
+            .Build();
 
         duringARequest.Should().Be(expected);
         duringARequest
@@ -77,11 +77,11 @@ public class FailureTests
     {
         var one = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
-            .BuildFailure();
+            .Build();
         var other = FailureBuilder
             .For(new ErrorCode("ERR-1"), "Title")
             .WithSeverity(FailureSeverity.High)
-            .BuildFailure();
+            .Build();
 
         one.Should().NotBe(other);
     }
@@ -95,7 +95,7 @@ public class FailureTests
             .WithTraceId("trace-1")
             .WithOrigin(new FailureOrigin("Asm", "/src/File.cs", 42))
             .WithException(new InvalidOperationException("boom"))
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -112,7 +112,7 @@ public class FailureTests
         => FailureBuilder
             .For(new ErrorCode("ERR-42"), "Title")
             .WithOrigin(FailureOrigin.Unknown)
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
@@ -125,7 +125,7 @@ public class FailureTests
         => FailureBuilder
             .For(new OrderErrorCode("ORD-1"), "Title")
             .WithOrigin(FailureOrigin.Unknown)
-            .BuildFailure()
+            .Build()
             .ToString()
             .Should().Be(
                 """
