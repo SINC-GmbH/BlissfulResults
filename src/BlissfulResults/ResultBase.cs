@@ -82,6 +82,48 @@ public abstract class ResultBase
     }
 
     /// <summary>
+    ///     The title of the result as a whole.
+    /// </summary>
+    /// <returns>
+    ///     The single title the failures agree on, <c>"Multiple failures"</c> when they do not, and
+    ///     <c>null</c> on the success track.
+    /// </returns>
+    public string? GetTitle()
+    {
+        var titles = _failures
+            .Select(failure => failure.Title)
+            .Distinct()
+            .ToArray();
+        return titles.Length switch
+        {
+            0 => null,
+            1 => titles[0],
+            _ => "Multiple failures"
+        };
+    }
+
+    /// <summary>
+    ///     The trace id of the result as a whole.
+    /// </summary>
+    /// <returns>
+    ///     The single trace id the failures that carry one agree on, or <c>null</c> when they disagree,
+    ///     when none carries one, and on the success track.
+    /// </returns>
+    public string? GetTraceId()
+    {
+        var traceIds = _failures
+            .Select(failure => failure.TraceId)
+            .OfType<string>()
+            .Where(traceId => traceId.Length > 0)
+            .Distinct()
+            .ToArray();
+
+        return traceIds.Length == 1
+            ? traceIds[0]
+            : null;
+    }
+
+    /// <summary>
     ///     The details of the result as a whole.
     /// </summary>
     /// <returns>
