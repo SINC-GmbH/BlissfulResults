@@ -3,10 +3,9 @@ using AwesomeAssertions;
 namespace BlissfulResults.Tests;
 
 /// <summary>
-///     The accessors that read across the failures of a result — everything the old
-///     <c>Failures/Extensions</c> dictionary plumbing existed to do.
+///     The accessors that read across the failures of a result.
 /// </summary>
-public class ResultAccessorTests
+public sealed class ResultAccessorTests
 {
     [Fact]
     public void Has_error_code_finds_the_code()
@@ -71,6 +70,73 @@ public class ResultAccessorTests
             .Ok()
             .GetErrorCode()
             .Should().Be(ErrorCode.None);
+
+    [Fact]
+    public void Get_title_reports_the_single_title()
+        => Result
+            .Fail(TestFailures.SomethingBroke("first"), TestFailures.SomethingBroke("second"))
+            .GetTitle()
+            .Should().Be("Something broke");
+
+    [Fact]
+    public void Get_title_reports_multiple_failures_when_the_titles_disagree()
+        => Result
+            .Fail(TestFailures.SomethingBroke(), TestFailures.SomethingElseBroke())
+            .GetTitle()
+            .Should().Be("Multiple failures");
+
+    [Fact]
+    public void Get_title_of_a_success_is_null()
+        => Result
+            .Ok()
+            .GetTitle()
+            .Should().BeNull();
+
+    [Fact]
+    public void Get_trace_id_reports_the_single_trace_id()
+        => Result
+            .Fail(
+                FailureBuilder
+                    .For(new ErrorCode("ERR-1"), "One")
+                    .WithTraceId("trace-1")
+                    .Build(),
+                FailureBuilder
+                    .For(new ErrorCode("ERR-2"), "Two")
+                    .WithTraceId("trace-1")
+                    .Build(),
+                FailureBuilder
+                    .For(new ErrorCode("ERR-3"), "Three")
+                    .Build())
+            .GetTraceId()
+            .Should().Be("trace-1");
+
+    [Fact]
+    public void Get_trace_id_is_null_when_the_trace_ids_disagree()
+        => Result
+            .Fail(
+                FailureBuilder
+                    .For(new ErrorCode("ERR-1"), "One")
+                    .WithTraceId("trace-1")
+                    .Build(),
+                FailureBuilder
+                    .For(new ErrorCode("ERR-2"), "Two")
+                    .WithTraceId("trace-2")
+                    .Build())
+            .GetTraceId()
+            .Should().BeNull();
+
+    [Fact]
+    public void Get_trace_id_is_null_when_no_failure_carries_one()
+    {
+        Result
+            .Fail(TestFailures.SomethingBroke())
+            .GetTraceId()
+            .Should().BeNull();
+        Result
+            .Ok()
+            .GetTraceId()
+            .Should().BeNull();
+    }
 
     [Fact]
     public void Get_details_reports_the_single_details()

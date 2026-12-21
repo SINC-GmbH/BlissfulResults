@@ -227,9 +227,11 @@ A result may carry several failures, so the aggregating reads live on the result
 
 ```csharp
 result.GetErrorCode();          // the single code, ErrorCode.Multiple, or ErrorCode.None
+result.GetTitle();              // the single title, "Multiple failures", or null
 result.GetDetails();            // the details, a bulleted list of several, or null
 result.GetSeverity();           // the worst severity present
 result.GetException();          // the single exception, or an AggregateException
+result.GetTraceId();            // the single trace id, or null when they disagree or none is set
 result.HasErrorCode(OrderNotFound);
 result.FindFailure(OrderNotFound);
 result.HasFailure(failure => failure.Severity >= FailureSeverity.High);
