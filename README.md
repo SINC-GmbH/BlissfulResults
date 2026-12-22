@@ -268,6 +268,15 @@ Result<string> fromFailure = failure;
 Result plain = typedResult.DropValue();
 ```
 
+Generic code that only knows the result as a type parameter, such as a pipeline behaviour, creates a failed one
+through `IFailable<TSelf>`, which both result types implement:
+
+```csharp
+static TResponse Reject<TResponse>(Failure failure)
+    where TResponse : ResultBase, IFailable<TResponse>
+    => TResponse.FromFailure(failure);
+```
+
 A failed result has no value, and there is no `ValueOrDefault`. To leave the rails,
 `Match` the result: exactly one branch runs, and only the success branch gets the value.
 

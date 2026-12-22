@@ -22,7 +22,7 @@ namespace BlissfulResults;
 ///         the same order.
 ///     </para>
 /// </remarks>
-public sealed class Result<T> : ResultBase, IEquatable<Result<T>>
+public sealed class Result<T> : ResultBase, IEquatable<Result<T>>, IFailable<Result<T>>
 {
     private readonly T _value;
 
@@ -86,6 +86,9 @@ public sealed class Result<T> : ResultBase, IEquatable<Result<T>>
     /// <param name="failure">The failure.</param>
     public static implicit operator Result<T>(Failure failure)
         => Fail([failure.GuardNotNull()]);
+
+    static Result<T> IFailable<Result<T>>.FromFailure(Failure failure)
+        => Result.Fail<T>(failure);
 
     internal static Result<T> Ok(T value)
         => new(value, []);

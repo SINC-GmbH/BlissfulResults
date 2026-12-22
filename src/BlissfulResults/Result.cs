@@ -8,7 +8,7 @@ namespace BlissfulResults;
 ///     Results compare by value: two results are equal when they carry equal failures in the same
 ///     order, so a test can assert against an expected result.
 /// </remarks>
-public sealed class Result : ResultBase, IEquatable<Result>
+public sealed class Result : ResultBase, IEquatable<Result>, IFailable<Result>
 {
     private static readonly Result Success = new([]);
 
@@ -133,6 +133,9 @@ public sealed class Result : ResultBase, IEquatable<Result>
     /// </summary>
     /// <param name="failure">The failure.</param>
     public static implicit operator Result(Failure failure)
+        => Fail(failure);
+
+    static Result IFailable<Result>.FromFailure(Failure failure)
         => Fail(failure);
 
     internal static Result FromFailures(Failure[] failures)
