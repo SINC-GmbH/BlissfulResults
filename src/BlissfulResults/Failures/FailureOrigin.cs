@@ -6,9 +6,6 @@ namespace BlissfulResults;
 /// <summary>
 ///     Where in the source a <see cref="Failure" /> was created.
 /// </summary>
-/// <param name="AssemblyName">The assembly that created the failure.</param>
-/// <param name="FilePath">The source file that created the failure.</param>
-/// <param name="LineNumber">The line in <paramref name="FilePath" /> that created the failure.</param>
 /// <remarks>
 ///     <para>
 ///         Captured automatically by <see cref="FailureBuilder" /> from the caller's compile-time
@@ -20,25 +17,33 @@ namespace BlissfulResults;
 ///         read as empty, it renders the same, and the two are equal.
 ///     </para>
 /// </remarks>
-public readonly record struct FailureOrigin(string AssemblyName, string FilePath, int LineNumber)
+public readonly record struct FailureOrigin
 {
+    // Reading an assembly's name builds a new AssemblyName every time, so each name is read only once.
+    // The keys are held weakly, so the cache does not keep an unloadable assembly alive.
+    private static readonly ConditionalWeakTable<Assembly, string> AssemblyNames = new();
+
+    private FailureOrigin(string assemblyName, string filePath, int lineNumber)
+    {
+        AssemblyName = assemblyName;
+        FilePath = filePath;
+        LineNumber = lineNumber;
+    }
+
     /// <summary>
     ///     The assembly that created the failure.
     /// </summary>
-    public string AssemblyName
-    {
-        get => field ?? string.Empty;
-        init => field = value.GuardNotNull();
-    } = AssemblyName.GuardNotNull();
+    public string AssemblyName => field ?? string.Empty;
 
     /// <summary>
     ///     The source file that created the failure.
     /// </summary>
-    public string FilePath
-    {
-        get => field ?? string.Empty;
-        init => field = value.GuardNotNull();
-    } = FilePath.GuardNotNull();
+    public string FilePath => field ?? string.Empty;
+
+    /// <summary>
+    ///     The line in <see cref="FilePath" /> that created the failure.
+    /// </summary>
+    public int LineNumber { get; }
 
     /// <summary>
     ///     An origin that could not be determined.
@@ -59,7 +64,7 @@ public readonly record struct FailureOrigin(string AssemblyName, string FilePath
         Assembly? callingAssembly,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
-        => new(callingAssembly?.GetName().Name ?? string.Empty, filePath.GuardNotNull(), lineNumber);
+        => new(NameOf(callingAssembly), filePath.GuardNotNull(), lineNumber);
 
     /// <inheritdoc />
     /// <remarks>Compares through the properties, so <c>default</c> equals <see cref="Unknown" />.</remarks>
@@ -80,4 +85,9 @@ public readonly record struct FailureOrigin(string AssemblyName, string FilePath
             (false, true) => $"{FilePath}:{LineNumber}",
             (false, false) => $"{AssemblyName} ({FilePath}:{LineNumber})"
         };
+
+    private static string NameOf(Assembly? assembly)
+        => assembly is null
+            ? string.Empty
+            : AssemblyNames.GetOrAdd(assembly, static key => key.GetName().Name ?? string.Empty);
 }

@@ -93,7 +93,7 @@ public class FailureTests
             .WithDetails("Detail")
             .WithSeverity(FailureSeverity.High)
             .WithTraceId("trace-1")
-            .WithOrigin(new FailureOrigin("Asm", "/src/File.cs", 42))
+            .WithOrigin(FailureOrigin.Capture(typeof(FailureTests).Assembly, "/src/File.cs", 42))
             .WithException(new InvalidOperationException("boom"))
             .Build()
             .ToString()
@@ -103,7 +103,7 @@ public class FailureTests
                   Details: Detail
                   Severity: High
                   TraceId: trace-1
-                  Origin: Asm (/src/File.cs:42)
+                  Origin: BlissfulResults.Tests (/src/File.cs:42)
                   Exception: System.InvalidOperationException: boom
                 """.ReplaceLineEndings());
 

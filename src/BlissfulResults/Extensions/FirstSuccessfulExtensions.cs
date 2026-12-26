@@ -86,7 +86,7 @@ public static class FirstSuccessfulExtensions
     }
 
     private static FailureOrigin CallSite(string filePath, int lineNumber)
-        => new(string.Empty, filePath, lineNumber);
+        => FailureOrigin.Capture(null, filePath, lineNumber);
 
     private static TResult Evaluate<TLink, TResult>(
         IEnumerable<TLink> links,
