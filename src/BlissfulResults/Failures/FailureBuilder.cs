@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace BlissfulResults;
@@ -54,7 +53,6 @@ public sealed class FailureBuilder
     /// <param name="filePath">Filled in by the compiler.</param>
     /// <param name="lineNumber">Filled in by the compiler.</param>
     /// <returns>The builder, for further chaining.</returns>
-    [MethodImpl(MethodImplOptions.NoInlining)]
     public static FailureBuilder For(
         ErrorCode errorCode,
         string title,
@@ -63,7 +61,7 @@ public sealed class FailureBuilder
         => new(
             errorCode.GuardNotNull(title, filePath),
             title,
-            FailureOrigin.Capture(Assembly.GetCallingAssembly(), filePath, lineNumber));
+            FailureOrigin.Capture(filePath, lineNumber));
 
     /// <summary>
     ///     Sets the error code.

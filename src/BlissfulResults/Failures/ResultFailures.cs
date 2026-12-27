@@ -22,7 +22,6 @@ public static class ResultFailures
                 filePath: callSite.FilePath,
                 lineNumber: callSite.LineNumber)
             .WithDetails("FirstSuccessful was called with an empty sequence of links, so there was nothing to try.")
-            .WithOrigin(callSite)
             .WithSeverity(FailureSeverity.High)
             .Build();
 }

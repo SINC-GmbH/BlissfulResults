@@ -26,7 +26,6 @@ public class FailureBuilderTests
             .For(new ErrorCode("ERR-1"), "Title")
             .Build();
 
-        failure.Origin.AssemblyName.Should().Be(typeof(FailureBuilderTests).Assembly.GetName().Name);
         failure.Origin.FilePath.Should().EndWith("FailureBuilderTests.cs");
         failure.Origin.LineNumber.Should().BeGreaterThan(0);
     }
