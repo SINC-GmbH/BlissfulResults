@@ -40,7 +40,7 @@ public static class FirstSuccessfulExtensions
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result<T>.Fail,
-                CallSite(filePath, lineNumber));
+                FailureOrigin.Capture(filePath, lineNumber));
     }
 
     extension(IEnumerable<Link> links)
@@ -54,7 +54,7 @@ public static class FirstSuccessfulExtensions
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result.FromFailures,
-                CallSite(filePath, lineNumber));
+                FailureOrigin.Capture(filePath, lineNumber));
     }
 
     extension<T>(IEnumerable<LinkAsync<T>> links)
@@ -68,7 +68,7 @@ public static class FirstSuccessfulExtensions
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result<T>.Fail,
-                CallSite(filePath, lineNumber));
+                FailureOrigin.Capture(filePath, lineNumber));
     }
 
     extension(IEnumerable<LinkAsync> links)
@@ -82,11 +82,8 @@ public static class FirstSuccessfulExtensions
                 link => link.Attempt(),
                 link => link.ContinuationCondition,
                 Result.FromFailures,
-                CallSite(filePath, lineNumber));
+                FailureOrigin.Capture(filePath, lineNumber));
     }
-
-    private static FailureOrigin CallSite(string filePath, int lineNumber)
-        => new(string.Empty, filePath, lineNumber);
 
     private static TResult Evaluate<TLink, TResult>(
         IEnumerable<TLink> links,

@@ -292,7 +292,7 @@ public class FailurePropertyTests
             .WithDetails("Detail")
             .WithSeverity(FailureSeverity.High)
             .WithTraceId("trace-1")
-            .WithOrigin(new FailureOrigin("Asm", "/src/File.cs", 42))
+            .WithOrigin(FailureOrigin.Capture("/src/File.cs", 42))
             .WithException(new InvalidOperationException("boom"))
             .WithProperty<ObjectIdProperty, string>(new ObjectIdProperty("order-7"))
             .WithProperty<RetryCountProperty, int>(new RetryCountProperty(3))
@@ -304,7 +304,7 @@ public class FailurePropertyTests
                   Details: Detail
                   Severity: High
                   TraceId: trace-1
-                  Origin: Asm (/src/File.cs:42)
+                  Origin: /src/File.cs:42
                   Exception: System.InvalidOperationException: boom
                   ObjectId: order-7
                   RetryCount: 3
